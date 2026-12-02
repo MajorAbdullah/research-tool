@@ -359,8 +359,9 @@ export function retryItem(userId: number, wireId: string, input: RetryInput): Re
       tx.update(items).set({ rawPayload }).where(eq(items.id, existing.id)).run()
     }
 
+    // Clear the previous failure too: a retry that succeeds otherwise keeps showing the old error.
     tx.update(items)
-      .set({ status: ItemStatus.Queued, updatedAt: Date.now() })
+      .set({ status: ItemStatus.Queued, failureReason: null, updatedAt: Date.now() })
       .where(eq(items.id, existing.id))
       .run()
 

@@ -280,6 +280,18 @@ describe('retryItem', () => {
     expect(JSON.parse(job.payload)).toEqual({ name: 'enrich', itemId: id })
   })
 
+  it('clears the previous failure reason so a successful retry stops showing the old error', () => {
+    const id = makeItem(db, { id: 75, status: 'failed' })
+    db.prepare('update items set failure_reason = ? where id = ?').run('embed failed (410)', id)
+
+    retryItem(1, toItemId(id), { stage: 'extract' })
+
+    const row = db.prepare('select failure_reason from items where id = ?').get(id) as {
+      failure_reason: string | null
+    }
+    expect(row.failure_reason).toBeNull()
+  })
+
   it('409s when a job for this item+stage is already queued or active', () => {
     const id = makeItem(db, { id: 72 })
     retryItem(1, toItemId(id), { stage: 'extract' })
