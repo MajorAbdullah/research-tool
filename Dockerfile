@@ -67,6 +67,10 @@ RUN if [ -n "${TARGETARCH}" ] && [ "${TARGETARCH}" != "amd64" ]; then \
 # the apt-get work.
 # -----------------------------------------------------------------------------
 FROM base AS toolchain
+# onnxruntime-node's postinstall fetches its optional CUDA (GPU) provider from a NuGet feed on
+# Linux by default. That feed 404s as of 2026-12, failing every install. The CPU binaries ship
+# inside the npm package, and nothing here uses a GPU.
+ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 \
       make \

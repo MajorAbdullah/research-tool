@@ -11,6 +11,8 @@ concurrency:
 
 env:
   NODE_VERSION: '24'
+  # Same reason as the Dockerfile's toolchain stage: the CUDA add-on download now 404s.
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
 
 jobs:
   verify:
