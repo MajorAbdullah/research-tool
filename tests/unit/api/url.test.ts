@@ -62,6 +62,7 @@ describe('hashUrl', () => {
 describe('guessKind', () => {
   it.each([
     ['https://github.com/anthropics/claude-code', 'github'],
+    ['https://docs.github.com/en/actions/concepts/runners/self-hosted-runners', 'article'],
     ['https://www.youtube.com/watch?v=abc', 'video'],
     ['https://youtu.be/abc', 'video'],
     ['https://www.instagram.com/reel/abc/', 'social'],

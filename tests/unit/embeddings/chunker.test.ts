@@ -127,3 +127,35 @@ describe('SHORT_ITEM_TOKEN_THRESHOLD', () => {
     expect(SHORT_ITEM_TOKEN_THRESHOLD).toBeLessThan(TARGET_CHUNK_TOKENS)
   })
 })
+
+describe('chunkContent — README markup', () => {
+  // Regression: raw HTML in GitHub READMEs made the hosted embedding model reject the whole item
+  // (HTTP 422, content safety screening). Markup is stripped before chunking; prose is kept.
+  const readme = [
+    '<!-- markdownlint-disable MD001 -->',
+    '<p align="center"><picture><img alt="vLLM" src="https://x/logo.png" width=55%></picture></p>',
+    '<h3 align="center">Easy, fast, and cheap LLM serving</h3>',
+    'Returns `Vec<T>` or `Option<String>` from the API.',
+  ].join('\n')
+
+  it('strips HTML tags and comments but keeps the text inside them', () => {
+    const [chunk] = chunkContent({ ...baseMeta, kind: ItemKind.Github, contentText: readme })
+    expect(chunk?.text).toContain('Easy, fast, and cheap LLM serving')
+    expect(chunk?.text).not.toMatch(/<\/?(p|picture|img|h3)\b|<!--/)
+  })
+
+  it('leaves code generics alone', () => {
+    const [chunk] = chunkContent({ ...baseMeta, kind: ItemKind.Github, contentText: readme })
+    expect(chunk?.text).toContain('Vec<T>')
+    expect(chunk?.text).toContain('Option<String>')
+  })
+
+  it('produces no chunks when an item is nothing but markup', () => {
+    const chunks = chunkContent({
+      ...baseMeta,
+      kind: ItemKind.Github,
+      contentText: '<p><img src="a.png"></p>',
+    })
+    expect(chunks).toEqual([])
+  })
+})

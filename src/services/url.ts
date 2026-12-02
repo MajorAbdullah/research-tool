@@ -96,7 +96,8 @@ interface KindRule {
  * once it has actually looked at the content; nothing here is meant to be the final word.
  */
 const KIND_RULES: KindRule[] = [
-  { test: (h) => h === 'github.com' || h.endsWith('.github.com'), kind: ItemKind.Github },
+  // Exactly github.com: docs.github.com, gist.github.com etc. are not repositories.
+  { test: (h) => h === 'github.com' || h === 'www.github.com', kind: ItemKind.Github },
   {
     test: (h) =>
       h === 'youtube.com' || h === 'www.youtube.com' || h === 'youtu.be' || h === 'm.youtube.com',

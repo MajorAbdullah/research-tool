@@ -81,8 +81,19 @@ function splitIntoSentences(text: string): string[] {
     .filter((s) => s.length > 0)
 }
 
+// READMEs carry raw HTML (<p align>, <picture>, badges, <!-- lint pragmas -->). It adds nothing to
+// meaning, and the hosted embedding model's content-safety screen rejects it outright (HTTP 422).
+// An explicit tag list rather than any `<word>`, so code like `Vec<T>` or `Option<String>` survives.
+const HTML_COMMENT = /<!--[\s\S]*?-->/g
+const HTML_TAG =
+  /<\/?(?:a|abbr|b|blockquote|br|center|code|details|div|em|figcaption|figure|h[1-6]|hr|i|img|kbd|li|ol|p|path|picture|pre|source|span|strong|sub|summary|sup|svg|table|tbody|td|th|thead|tr|u|ul|video)\b[^<>]*>/gi
+
+export function stripHtmlMarkup(text: string): string {
+  return text.replace(HTML_COMMENT, '').replace(HTML_TAG, '')
+}
+
 export function chunkContent(input: ChunkInput): ChunkResult[] {
-  const content = input.contentText.trim()
+  const content = stripHtmlMarkup(input.contentText).trim()
   const meta: ChunkSourceMetadata = {
     userId: input.userId,
     title: input.title,
