@@ -31,7 +31,7 @@ It replaces the "send links to my own WhatsApp chat" habit, which piles up and r
 | ORM / migrations | **Drizzle ORM + drizzle-kit** |
 | Queue | `jobs` table + in-process poller from `instrumentation.ts` |
 | LLM | **OpenRouter, free models only**, two chains (see below) |
-| Embeddings | **OpenRouter** `nvidia/nemotron-3-embed-1b:free`, **2048 dims** (ADR 0003 amendment). `local` (`bge-small-en-v1.5`, 384 dims, ~350 MB resident) is still fully wired via `EMBEDDING_PROVIDER` |
+| Embeddings | **OpenRouter** `nvidia/nemotron-3.5-embed-1b:free`, **2048 dims** (ADR 0003 amendment). `local` (`bge-small-en-v1.5`, 384 dims, ~350 MB resident) is still fully wired via `EMBEDDING_PROVIDER` |
 | Auth | Auth.js — credentials + passkey, single seeded user |
 | UI | Tailwind v4 + shadcn/ui + TanStack Query |
 | Extension | Manifest V3, vanilla TS + Vite |

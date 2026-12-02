@@ -20,7 +20,7 @@
 import type { EmbeddingProvider } from '@/types/contracts'
 
 /** Per the plan's model table (§5.3) — purpose-built for retrieval/RAG/code retrieval, $0. */
-export const DEFAULT_OPENROUTER_EMBEDDING_MODEL = 'nvidia/nemotron-3-embed-1b:free'
+export const DEFAULT_OPENROUTER_EMBEDDING_MODEL = 'nvidia/nemotron-3.5-embed-1b:free'
 
 const EMBEDDINGS_ENDPOINT = 'https://openrouter.ai/api/v1/embeddings'
 const DEFAULT_TIMEOUT_MS = 15_000

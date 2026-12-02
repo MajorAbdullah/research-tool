@@ -134,7 +134,7 @@ const EnvSchema = z
     {
       message:
         'EMBEDDING_DIMENSIONS is required when EMBEDDING_PROVIDER=openrouter (there is no safe ' +
-        'default for a hosted model). nvidia/nemotron-3-embed-1b:free is 2048 — verify against the ' +
+        'default for a hosted model). nvidia/nemotron-3.5-embed-1b:free is 2048 — verify against the ' +
         'model you configure, and remember it must equal the chunk_vec column width.',
       path: ['EMBEDDING_DIMENSIONS'],
     },
@@ -146,11 +146,11 @@ type ParsedEnv = z.infer<typeof EnvSchema>
 export const LOCAL_EMBEDDING_MODEL = 'bge-small-en-v1.5'
 export const LOCAL_EMBEDDING_DIMENSIONS = 384
 
-/** Measured against the live endpoint, not read off a spec sheet: both free NVIDIA embedding
- *  models on OpenRouter return 2048. Used only as the default when EMBEDDING_MODEL is unset —
+/** Measured against the live endpoint, not read off a spec sheet: this model returns 2048 (its
+ *  8b sibling returns 4096, so width is per-model). Used only as the default when EMBEDDING_MODEL is unset —
  *  EMBEDDING_DIMENSIONS is still required, because it must match the chunk_vec column width and
  *  that is not something to infer from a model name. */
-export const DEFAULT_OPENROUTER_EMBEDDING_MODEL = 'nvidia/nemotron-3-embed-1b:free'
+export const DEFAULT_OPENROUTER_EMBEDDING_MODEL = 'nvidia/nemotron-3.5-embed-1b:free'
 
 /**
  * The single place the embedding model and its dimension are decided, so `chunk_vec`'s column

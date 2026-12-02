@@ -193,7 +193,7 @@ export interface LLMProvider {
 
 export interface EmbeddingProvider {
   /**
-   * e.g. 'bge-small-en-v1.5' or 'nvidia/nemotron-3-embed-1b:free' — compared against
+   * e.g. 'bge-small-en-v1.5' or 'nvidia/nemotron-3.5-embed-1b:free' — compared against
    * settings.embedding_model at startup; a mismatch must fail loudly, never silently re-embed
    * with the wrong model.
    */

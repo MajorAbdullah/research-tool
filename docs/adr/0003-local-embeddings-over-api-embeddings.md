@@ -173,3 +173,25 @@ by the catalog finding, and is now defended in code rather than by avoidance (se
 - The free NVIDIA embedding models being retired. Since they aren't in the public catalog, expect
   to discover this via the width check or a sudden run of 404s, not an announcement. Falling back
   to `local` is `EMBEDDING_PROVIDER=local`, `EMBEDDING_DIMENSIONS=384`, `pnpm reembed`.
+
+## Amendment — 2026-12-02: `nemotron-3-embed-1b` retired, replaced by `nemotron-3.5-embed-1b`
+
+The retirement predicted above happened: `nvidia/nemotron-3-embed-1b:free` returns **HTTP 410**
+("reached its end of life on 2026-11-23"). It surfaced as a captured item stuck in `failed` at the
+`embed` stage after 5 same-model retries — the designed behaviour. The item's extraction and
+enrichment had already completed and were not lost.
+
+Replaced with `nvidia/nemotron-3.5-embed-1b:free`, measured against the live endpoint at
+**2048 dimensions** — the same width, so `chunk_vec` needed no rebuild. Its 8b sibling returns
+**4096**, so width really is per-model; don't assume a family shares one.
+
+**Why not fall back to another model automatically**, the way the LLM chains do: vectors from
+different models are not comparable, so a runtime embedding fallback would silently corrupt the
+index. That rule stands. `openrouter/free` (the LLM chain's router) also does not exist for
+embeddings — it returns 400.
+
+**The switch on production** had zero chunks embedded, so it was done by setting
+`EMBEDDING_MODEL` in the VPS `.env` and recording the new model in `settings.embedding_model`,
+which is exactly what `pnpm reembed` does when there is nothing to re-embed. Once production has
+real vectors that shortcut is wrong, and `pnpm reembed` cannot run there: it needs `tsx`, which
+the production image does not ship. Solve that before the next model change.
