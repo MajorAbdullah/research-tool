@@ -48,6 +48,16 @@ jobs:
       # offline; the integration suite runs the real migration against in-memory SQLite.
       - name: Test
         run: pnpm test
+        # Several modules validate config at import time, and CI has no .env. Placeholders, the
+        # same approach as the Dockerfile's builder stage; nothing here calls the network.
+        env:
+          AUTH_SECRET: ci-placeholder-not-a-real-secret
+          EXTENSION_TOKEN: ci-placeholder-not-a-real-token
+          OPENROUTER_API_KEY: ci-placeholder
+          SEED_USER_EMAIL: ci@example.invalid
+          SEED_USER_PASSWORD: ci-placeholder
+          LLM_CHAIN_ENRICH: ci/placeholder:free
+          LLM_CHAIN_CHAT: ci/placeholder:free
 
       - name: Extension build + tests
         run: |
