@@ -1,119 +1,87 @@
 @import 'tailwindcss';
 
 /* =============================================================================
-   Sieve design tokens
+   Sieve design tokens — "an archivist's index"
    =============================================================================
-   Every color in this file lives here, expressed in OKLCH, and nowhere else —
-   no component in src/components/** should ever contain a hardcoded hex/rgb
-   value. If a component needs a new color, it earns a token here first.
+   Direction: a card catalogue done brutally. Paper and graphite neutrals, hard
+   square corners, ruled lines instead of shadows, typewriter-mono metadata.
+   Every color lives here and nowhere else; components reference the semantic
+   variables only (bg-background, text-foreground, border-rule, ...).
 
-   Architecture: raw semantic variables are declared on :root (light values)
-   and re-declared, value-only, under a `prefers-color-scheme: dark` media
-   query and under `[data-theme]` attribute selectors. `@theme inline` then
-   *maps* Tailwind's `--color-*` namespace onto those raw variables rather
-   than baking in literal values, so every `bg-background`/`text-foreground`/
-   etc. utility automatically repaints when the variables change — no `dark:`
-   variant classes needed anywhere in component code. See the "Theming
-   strategy" note further down for why `dark:` utilities are deliberately not
-   used in this codebase.
+   - ONE accent, stamp-ink vermilion (--primary). It marks the primary action,
+     the selection and focus of attention. Nothing else is colored.
+   - --destructive is deliberately NEUTRAL (it equals the foreground): red
+     already means "primary" here, so a delete is plain text plus a confirm
+     dialog, and an error is a ruled box with words, never a second red.
+   - --warning (amber) stays: extraction-tier degradation must never blend into
+     the chrome (CLAUDE.md: degradation is visible, never silent).
+   - --border is a quiet divider; --rule is the hard ink line (page headers,
+     inputs, focused/selected things). --input is strong on purpose: WCAG 1.4.11
+     wants 3:1 for a border that identifies a control.
 
-   Palette is deliberately small: one neutral (ink) scale plus four semantic
-   accents (primary, destructive, warning, success) — see CLAUDE.md /
-   ui-ux-best-practices.md §4 on avoiding a sprawling, undisciplined palette.
-   Every pairing below was checked against WCAG AA (4.5:1 text, 3:1 UI
-   components) with a throwaway contrast script before being committed here.
+   Contrast checked: primary on its foreground 5.95:1 (light) / 6.5:1 (dark);
+   muted text 4.9:1 on the page (light) / 5.2:1 on cards (dark).
    ============================================================================= */
 
 :root {
-  /* Base radius the whole radius scale derives from (shadcn convention) —
-     10px reads as "considered" without tipping into the soft, bubbly
-     over-rounded look ui-ux-best-practices.md calls out as a templated tell,
-     and without going to the opposite zero-radius "broadsheet" extreme. */
-  --radius: 0.625rem;
+  /* Square corners everywhere. The radius scale below is kept (components use
+     rounded-md/lg) but collapses to 0, so nested radii trivially add up. Only
+     status dots stay round. */
+  --radius: 0px;
 
-  /* ---- Neutral scale (ink) — light ---- */
-  --background: oklch(0.99 0.002 247);
-  --foreground: oklch(0.21 0.02 265);
-
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 265);
-
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 265);
-
-  --muted: oklch(0.955 0.004 260);
-  --muted-foreground: oklch(0.42 0.014 260);
-
-  --secondary: oklch(0.94 0.006 260);
-  --secondary-foreground: oklch(0.25 0.02 260);
-
-  --accent: oklch(0.94 0.01 258);
-  --accent-foreground: oklch(0.25 0.02 260);
-
-  /* Borders/inputs are darker than a typical "hairline" on purpose: WCAG
-     1.4.11 (non-text contrast) asks for 3:1 against the adjacent surface for
-     any border that's load-bearing for identifying a component, and a
-     whisper-thin gray-200-style line fails that outright. Verified 3:1+
-     against both --background and --card. */
-  --border: oklch(0.64 0.01 260);
-  --input: oklch(0.6 0.012 260);
-  --ring: oklch(0.47 0.19 258);
-
-  /* ---- Semantic accents — light ---- */
-  --primary: oklch(0.47 0.19 258);
-  --primary-foreground: oklch(0.98 0.005 258);
-
-  --destructive: oklch(0.52 0.21 25);
-  --destructive-foreground: oklch(0.98 0.005 25);
-
-  /* Extraction-tier degradation and the "testing" research status both read
-     through this token — see extraction-tier-warning.tsx and status-pill.tsx.
-     This is a product-critical color: CLAUDE.md is explicit that silent
-     degradation is the failure this product exists to prevent, so "partial /
-     metadata_only" must never quietly blend into the neutral chrome. */
-  --warning: oklch(0.5 0.15 65);
-  --warning-foreground: oklch(0.99 0.02 90);
-
-  --success: oklch(0.5 0.14 155);
-  --success-foreground: oklch(0.98 0.02 150);
+  --background: #f5f5f2;
+  --foreground: #141414;
+  --card: #ffffff;
+  --card-foreground: #141414;
+  --popover: #ffffff;
+  --popover-foreground: #141414;
+  --muted: #ebebe7;
+  --muted-foreground: #6b6b6b;
+  --secondary: #ebebe7;
+  --secondary-foreground: #141414;
+  --accent: #ebebe7;
+  --accent-foreground: #141414;
+  --border: #d4d4cf;
+  --input: #141414;
+  --rule: #141414;
+  --ring: #141414;
+  --primary: #b8331a;
+  --primary-foreground: #ffffff;
+  --destructive: #141414;
+  --destructive-foreground: #ffffff;
+  --warning: #8f5a00;
+  --warning-foreground: #ffffff;
+  --success: #1f7a4a;
+  --success-foreground: #ffffff;
 }
 
 /* Follow the OS by default … */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --background: oklch(0.17 0.012 260);
-    --foreground: oklch(0.94 0.006 260);
-
-    --card: oklch(0.21 0.012 260);
-    --card-foreground: oklch(0.94 0.006 260);
-
-    --popover: oklch(0.21 0.012 260);
-    --popover-foreground: oklch(0.94 0.006 260);
-
-    --muted: oklch(0.26 0.012 260);
-    --muted-foreground: oklch(0.68 0.014 260);
-
-    --secondary: oklch(0.29 0.014 260);
-    --secondary-foreground: oklch(0.9 0.01 260);
-
-    --accent: oklch(0.3 0.02 258);
-    --accent-foreground: oklch(0.92 0.01 260);
-
-    --border: oklch(0.52 0.016 260);
-    --input: oklch(0.56 0.018 260);
-    --ring: oklch(0.72 0.15 258);
-
-    --primary: oklch(0.72 0.15 258);
-    --primary-foreground: oklch(0.15 0.03 258);
-
-    --destructive: oklch(0.7 0.19 25);
-    --destructive-foreground: oklch(0.15 0.02 25);
-
-    --warning: oklch(0.75 0.15 70);
-    --warning-foreground: oklch(0.18 0.03 70);
-
-    --success: oklch(0.72 0.14 155);
-    --success-foreground: oklch(0.16 0.02 150);
+    --background: #121212;
+    --foreground: #ededed;
+    --card: #191919;
+    --card-foreground: #ededed;
+    --popover: #191919;
+    --popover-foreground: #ededed;
+    --muted: #232323;
+    --muted-foreground: #8f8f8f;
+    --secondary: #232323;
+    --secondary-foreground: #ededed;
+    --accent: #262626;
+    --accent-foreground: #ededed;
+    --border: #2e2e2e;
+    --input: #a3a3a3;
+    --rule: #ededed;
+    --ring: #ededed;
+    --primary: #ff6b45;
+    --primary-foreground: #141414;
+    --destructive: #ededed;
+    --destructive-foreground: #141414;
+    --warning: #e0a640;
+    --warning-foreground: #141414;
+    --success: #4cc38a;
+    --success-foreground: #141414;
 
     color-scheme: dark;
   }
@@ -124,39 +92,30 @@
    persisted to localStorage, and applied pre-hydration by an inline script
    in layout.tsx so there's no flash of the wrong theme. */
 :root[data-theme='dark'] {
-  --background: oklch(0.17 0.012 260);
-  --foreground: oklch(0.94 0.006 260);
-
-  --card: oklch(0.21 0.012 260);
-  --card-foreground: oklch(0.94 0.006 260);
-
-  --popover: oklch(0.21 0.012 260);
-  --popover-foreground: oklch(0.94 0.006 260);
-
-  --muted: oklch(0.26 0.012 260);
-  --muted-foreground: oklch(0.68 0.014 260);
-
-  --secondary: oklch(0.29 0.014 260);
-  --secondary-foreground: oklch(0.9 0.01 260);
-
-  --accent: oklch(0.3 0.02 258);
-  --accent-foreground: oklch(0.92 0.01 260);
-
-  --border: oklch(0.52 0.016 260);
-  --input: oklch(0.56 0.018 260);
-  --ring: oklch(0.72 0.15 258);
-
-  --primary: oklch(0.72 0.15 258);
-  --primary-foreground: oklch(0.15 0.03 258);
-
-  --destructive: oklch(0.7 0.19 25);
-  --destructive-foreground: oklch(0.15 0.02 25);
-
-  --warning: oklch(0.75 0.15 70);
-  --warning-foreground: oklch(0.18 0.03 70);
-
-  --success: oklch(0.72 0.14 155);
-  --success-foreground: oklch(0.16 0.02 150);
+  --background: #121212;
+  --foreground: #ededed;
+  --card: #191919;
+  --card-foreground: #ededed;
+  --popover: #191919;
+  --popover-foreground: #ededed;
+  --muted: #232323;
+  --muted-foreground: #8f8f8f;
+  --secondary: #232323;
+  --secondary-foreground: #ededed;
+  --accent: #262626;
+  --accent-foreground: #ededed;
+  --border: #2e2e2e;
+  --input: #a3a3a3;
+  --rule: #ededed;
+  --ring: #ededed;
+  --primary: #ff6b45;
+  --primary-foreground: #141414;
+  --destructive: #ededed;
+  --destructive-foreground: #141414;
+  --warning: #e0a640;
+  --warning-foreground: #141414;
+  --success: #4cc38a;
+  --success-foreground: #141414;
 
   color-scheme: dark;
 }
@@ -195,6 +154,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-rule: var(--rule);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-primary: var(--primary);
@@ -207,9 +167,12 @@
   --color-success-foreground: var(--success-foreground);
 
   /* ---- Type ---- */
+  /* IBM Plex: an archival, typewriter-adjacent family. Sans for the
+     interface, Mono for catalogue numbers, metadata, counts and stamps.
+     Loaded by next/font in layout.tsx, which sets the two variables. */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* A deliberately dense scale: this is a triage tool for someone reviewing
      dozens of items a day, not a marketing page — scannability beats
@@ -231,12 +194,20 @@
   --text-2xl--line-height: 2rem;
   --text-3xl: 1.875rem;
   --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 2.75rem;
 
   /* ---- Radius scale, derived from --radius ---- */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+
+  /* ---- Motion: one curve, short durations. Color/surface changes only. ---- */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
   /* Named spacing token backing the hard 44x44pt touch-target requirement —
      ui/button.tsx, ui/checkbox.tsx and bottom-nav.tsx all size against this

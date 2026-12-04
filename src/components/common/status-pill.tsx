@@ -1,48 +1,29 @@
-import {
-  Archive,
-  Circle,
-  CircleCheckBig,
-  Clock,
-  FlaskConical,
-  Inbox,
-  LoaderCircle,
-  TriangleAlert,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
+import { Badge, type BadgeProps } from '@/components/ui/badge'
 import type { ItemStatus } from '@/components/common/types'
 
 /**
- * Nine statuses is too many to give nine hues without turning the palette
- * into confetti (ui-ux-best-practices.md's "small, deliberate palette"), so
- * they're bucketed into the system's five semantic tones by what they mean
- * to a researcher deciding what to look at next — pipeline-owned/transient
- * (neutral), needs attention (primary), in progress (warning), a good
- * outcome (success), a real problem (destructive) — with `dropped` kept
- * neutral rather than destructive on purpose: dropping something is a valid
- * research outcome, not an error, and conflating the two would make
- * "failed" less alarming when it matters.
+ * Nine statuses, five stamp treatments — all ink, no hues (the one accent is reserved for the
+ * primary action and the current selection). By what they mean to a researcher deciding what to
+ * look at next: pipeline-owned/transient (muted), needs attention (hard-ruled), in the pipeline
+ * of research (outline), a real problem (inverted ink). `dropped` stays muted rather than
+ * inverted on purpose: dropping something is a valid research outcome, not an error, and
+ * conflating the two would make "failed" less noticeable when it matters.
  */
 const STATUS_CONFIG: Record<
   ItemStatus,
-  { label: string; icon: LucideIcon; className: string; spin?: boolean }
+  { label: string; variant: BadgeProps['variant']; spin?: boolean }
 > = {
-  queued: { label: 'Queued', icon: Clock, className: 'bg-muted text-muted-foreground' },
-  processing: {
-    label: 'Processing',
-    icon: LoaderCircle,
-    className: 'bg-muted text-muted-foreground',
-    spin: true,
-  },
-  inbox: { label: 'Inbox', icon: Inbox, className: 'bg-primary/10 text-primary' },
-  to_test: { label: 'To test', icon: Circle, className: 'bg-secondary text-secondary-foreground' },
-  testing: { label: 'Testing', icon: FlaskConical, className: 'bg-warning/15 text-warning' },
-  tested: { label: 'Tested', icon: CircleCheckBig, className: 'bg-success/15 text-success' },
-  archived: { label: 'Archived', icon: Archive, className: 'bg-muted text-muted-foreground' },
-  dropped: { label: 'Dropped', icon: X, className: 'bg-muted text-muted-foreground' },
-  failed: { label: 'Failed', icon: TriangleAlert, className: 'bg-destructive/10 text-destructive' },
+  queued: { label: 'Queued', variant: 'muted' },
+  processing: { label: 'Processing', variant: 'muted', spin: true },
+  inbox: { label: 'Inbox', variant: 'secondary' },
+  to_test: { label: 'To test', variant: 'outline' },
+  testing: { label: 'Testing', variant: 'outline' },
+  tested: { label: 'Tested', variant: 'outline' },
+  archived: { label: 'Archived', variant: 'muted' },
+  dropped: { label: 'Dropped', variant: 'muted' },
+  failed: { label: 'Failed', variant: 'destructive' },
 }
 
 export interface StatusPillProps {
@@ -52,17 +33,11 @@ export interface StatusPillProps {
 
 /** Research status — the second thing the user must be able to tell at a glance. */
 export function StatusPill({ status, className }: StatusPillProps) {
-  const { label, icon: Icon, className: toneClassName, spin } = STATUS_CONFIG[status]
+  const { label, variant, spin } = STATUS_CONFIG[status]
   return (
-    <span
-      className={cn(
-        'inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
-        toneClassName,
-        className,
-      )}
-    >
-      <Icon className={cn('size-3.5', spin && 'animate-spin')} aria-hidden="true" />
+    <Badge variant={variant} className={className}>
+      {spin && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
       {label}
-    </span>
+    </Badge>
   )
 }

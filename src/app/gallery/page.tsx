@@ -75,9 +75,9 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section className="space-y-4 border-b border-border py-10 first:pt-0 last:border-b-0">
+    <section className="space-y-4 border-b border-border py-10 last:border-b-0">
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+        <h2 className="text-lg font-medium text-foreground">{title}</h2>
         {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
       <div>{children}</div>
@@ -99,11 +99,9 @@ function Row({ children }: { children: ReactNode }) {
 export default function GalleryPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <header className="space-y-2 pb-8">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Dev-only · P5 UI Foundation
-        </p>
-        <h1 className="text-3xl font-semibold text-foreground">Component gallery</h1>
+      <header className="space-y-2 border-b border-rule pb-6">
+        <p className="font-mono text-xs text-muted-foreground">Dev-only · P5 UI Foundation</p>
+        <h1 className="text-2xl font-medium text-foreground md:text-3xl">Component gallery</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Every primitive and shared composite in <code className="text-xs">src/components/</code>,
           rendered from fixture data. Resize the window (390px and up) and toggle the theme below to
@@ -145,19 +143,19 @@ export default function GalleryPage() {
         description="Native elements wherever one genuinely suffices (select, checkbox) — see each file's comment for why."
       >
         <div className="grid max-w-md gap-5">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="gallery-input">Search query</Label>
             <Input id="gallery-input" placeholder="agentic RAG evals" />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="gallery-invalid">Server URL (invalid state)</Label>
             <Input id="gallery-invalid" defaultValue="not a url" aria-invalid />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="gallery-textarea">Note</Label>
             <Textarea id="gallery-textarea" placeholder="Why did you save this?" />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="gallery-select">Status</Label>
             <Select id="gallery-select" defaultValue="to_test">
               {ALL_STATUSES.map((s) => (
@@ -262,7 +260,7 @@ export default function GalleryPage() {
               <SheetDescription>Narrow the grid by kind, topic, status, or date.</SheetDescription>
             </SheetHeader>
             <div className="space-y-4">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="sheet-kind">Kind</Label>
                 <Select id="sheet-kind" defaultValue="">
                   <option value="">All kinds</option>
@@ -358,17 +356,15 @@ export default function GalleryPage() {
       >
         <div className="space-y-6">
           <div>
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              full (renders nothing):
-            </p>
-            <div className="flex min-h-6 items-center gap-2 text-sm text-muted-foreground italic">
+            <p className="mb-2 text-sm font-medium text-foreground">Full (renders nothing)</p>
+            <div className="flex min-h-6 items-center gap-2 text-sm text-muted-foreground">
               <ExtractionTierWarning tier="full" />
               nothing rendered
             </div>
           </div>
           <div>
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              compact (used inside ItemCard):
+            <p className="mb-2 text-sm font-medium text-foreground">
+              Compact (used inside ItemCard)
             </p>
             <Row>
               <ExtractionTierWarning tier="partial" />
@@ -376,8 +372,8 @@ export default function GalleryPage() {
             </Row>
           </div>
           <div>
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              detailed (item-detail-style banner, with an action slot):
+            <p className="mb-2 text-sm font-medium text-foreground">
+              Detailed (item-detail-style banner, with an action slot)
             </p>
             <ExtractionTierWarning
               tier="metadata_only"

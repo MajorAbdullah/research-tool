@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { requireSessionUserIdOrRedirect } from '@/services/auth-context'
 
 import { ImportClient } from './import-client'
@@ -5,37 +7,54 @@ import { ImportClient } from './import-client'
 export const metadata = { title: 'Import · Sieve' }
 export const dynamic = 'force-dynamic'
 
+/** One ruled row of the export steps: a mono ordinal in a fixed column, then the instruction. */
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-3">
+      <span
+        className="font-mono text-xs leading-5 text-muted-foreground tabular-nums"
+        aria-hidden="true"
+      >
+        {String(n).padStart(2, '0')}
+      </span>
+      <span className="text-muted-foreground">{children}</span>
+    </li>
+  )
+}
+
 export default async function ImportPage() {
   await requireSessionUserIdOrRedirect()
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6">
-      <h1 className="text-2xl font-semibold text-foreground">Import from WhatsApp</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Drain the pile you have been sending to yourself. Each link keeps its{' '}
-        <strong className="font-medium text-foreground">original share date</strong>, not
-        today&rsquo;s — the point is recovering the history, not flattening it.
-      </p>
+      <header className="border-b border-rule pb-4">
+        <h1 className="text-2xl font-medium text-foreground md:text-3xl">Import from WhatsApp</h1>
+        <p className="mt-1 max-w-xl font-mono text-xs text-muted-foreground">
+          Drain the pile you have been sending to yourself. Each link keeps its{' '}
+          <span className="text-foreground">original share date</span>, not today&rsquo;s — the
+          point is recovering the history, not flattening it.
+        </p>
+      </header>
 
-      <div className="mt-4 rounded-lg border border-border bg-muted/40 p-4">
-        <h2 className="text-sm font-semibold text-foreground">Getting the export</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-          <li>Open the chat in WhatsApp (your own &ldquo;message yourself&rdquo; chat works).</li>
-          <li>
+      <section className="py-6">
+        <h2 className="text-lg font-medium text-foreground">Getting the export</h2>
+        <ol className="mt-4 divide-y divide-border border-y border-border text-sm">
+          <Step n={1}>
+            Open the chat in WhatsApp (your own &ldquo;message yourself&rdquo; chat works).
+          </Step>
+          <Step n={2}>
             Menu &rarr; <strong className="font-medium text-foreground">More</strong> &rarr;{' '}
             <strong className="font-medium text-foreground">Export chat</strong>.
-          </li>
-          <li>
+          </Step>
+          <Step n={3}>
             Choose <strong className="font-medium text-foreground">Without media</strong> — media is
             ignored and only makes the file large.
-          </li>
-          <li>Drop the resulting file below.</li>
+          </Step>
+          <Step n={4}>Drop the resulting file below.</Step>
         </ol>
-      </div>
+      </section>
 
-      <div className="mt-6">
-        <ImportClient />
-      </div>
+      <ImportClient />
     </div>
   )
 }

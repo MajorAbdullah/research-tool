@@ -51,21 +51,23 @@ export function TagTopicEditor({
   }
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1.5">
-        <Label htmlFor="item-tag-input">Tags</Label>
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="item-tag-input" className="block text-xs text-muted-foreground">
+          Tags
+        </Label>
         {tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {tags.map((tag) => (
               <button
                 key={tag}
                 type="button"
                 onClick={() => removeTag(tag)}
                 disabled={isSaving}
-                className="inline-flex h-11 items-center gap-1.5 rounded-md bg-muted px-3 text-xs font-medium text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="inline-flex h-11 items-center gap-2 border border-rule bg-transparent px-3 font-mono text-xs text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
                 {tag}
-                <X className="size-3.5" aria-hidden="true" />
+                <X className="size-4" aria-hidden="true" />
                 <span className="sr-only">Remove tag {tag}</span>
               </button>
             ))}
@@ -96,8 +98,10 @@ export function TagTopicEditor({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="item-topic-input">Topic</Label>
+      <div className="space-y-2 border-t border-border pt-4">
+        <Label htmlFor="item-topic-input" className="block text-xs text-muted-foreground">
+          Topic
+        </Label>
         <div className="flex gap-2">
           <Input
             id="item-topic-input"
@@ -128,7 +132,7 @@ export function TagTopicEditor({
             </Button>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="font-mono text-xs text-muted-foreground tabular-nums">
           {topic
             ? `Currently "${topic.label}"${topic.confidence >= 1 ? ' (manually set)' : ` — AI-assigned, ${Math.round(topic.confidence * 100)}% confidence`}.`
             : 'No topic assigned yet.'}

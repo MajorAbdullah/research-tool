@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TriangleAlert } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import type { ExtractionTier } from '@/components/common/types'
 
 const TIER_COPY: Record<Exclude<ExtractionTier, 'full'>, { label: string; detail: string }> = {
@@ -44,16 +45,10 @@ export function ExtractionTierWarning({
 
   if (variant === 'compact') {
     return (
-      <span
-        className={cn(
-          'inline-flex w-fit items-center gap-1 rounded-md bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning',
-          className,
-        )}
-        title={detail}
-      >
-        <TriangleAlert className="size-3.5" aria-hidden="true" />
+      <Badge variant="warning" className={className} title={detail}>
+        <TriangleAlert className="size-4" aria-hidden="true" />
         {label}
-      </span>
+      </Badge>
     )
   }
 
@@ -61,14 +56,14 @@ export function ExtractionTierWarning({
     <div
       role="status"
       className={cn(
-        'flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning',
+        'grid grid-cols-[1rem_1fr] items-start gap-x-2 border border-warning p-4',
         className,
       )}
     >
-      <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 flex-1 text-foreground">
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+      <div className="min-w-0">
         <p className="text-sm font-medium text-warning">{label}</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">{detail}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
         {action && <div className="mt-3">{action}</div>}
       </div>
     </div>

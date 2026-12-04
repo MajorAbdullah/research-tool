@@ -14,7 +14,7 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
     <div
       role="presentation"
       aria-hidden="true"
-      className={cn('shimmer rounded-md bg-muted', className)}
+      className={cn('shimmer rounded-none bg-muted', className)}
       {...props}
     />
   )

@@ -1,10 +1,9 @@
 'use client'
 
 /**
- * `/chat` — ask-my-library chat (P13). Reuses P5's design system (`EmptyState`, `ErrorState`,
- * `Button`) rather than inventing new primitives, same brief every other phase in this project
- * follows. All chat/SSE logic lives in `./components/use-chat-session` — this page is the layout
- * and the state-to-UI mapping.
+ * `/chat` — ask-my-library chat (P13). Laid out as a ledger transcript: one ruled row per turn,
+ * speaker in a fixed left column, no bubbles. All chat/SSE logic lives in
+ * `./components/use-chat-session` — this page is the layout and the state-to-UI mapping.
  *
  * Every required state lives somewhere on this page: empty (no messages yet, with suggested
  * questions), thinking/streaming (per-message, see ChatMessage), error (with retry), and
@@ -14,11 +13,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { Clock, MessageCircle, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { EmptyState } from '@/components/common/empty-state'
-import { ErrorState } from '@/components/common/error-state'
 import { ChatMessage } from './components/chat-message'
 import { ChatComposer } from './components/chat-composer'
 import { ScopeFilter } from './components/scope-filter'
@@ -52,70 +49,76 @@ export default function ChatPage() {
   const busy = status === 'thinking' || status === 'streaming'
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-2xl flex-col gap-3 px-4 py-4 md:h-[calc(100dvh-3.5rem)]">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold text-foreground">Ask your library</h1>
-        <p className="text-sm text-muted-foreground">
-          Answers come only from what you&rsquo;ve saved, with citations back to the source.
+    <main className="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-2xl flex-col px-4">
+      <header className="shrink-0 border-b border-rule py-4">
+        <h1 className="text-2xl font-medium text-foreground md:text-3xl">Ask your library</h1>
+        <p className="mt-1 font-mono text-xs text-muted-foreground">
+          Answers come only from what you&rsquo;ve saved, with citations back to the source
         </p>
+      </header>
+
+      <div className="shrink-0 py-3">
+        <ScopeFilter scope={scope} onChange={setScope} disabled={busy} />
       </div>
 
-      <ScopeFilter scope={scope} onChange={setScope} disabled={busy} />
-
-      <div className="flex-1 space-y-3 overflow-y-auto py-2">
+      <div className="flex-1 overflow-y-auto">
         {messages.length === 0 ? (
-          <EmptyState
-            icon={MessageCircle}
-            title="Nothing asked yet"
-            description="Ask about anything you've saved — Sieve answers only from your own library."
-            action={
-              <div className="flex w-full flex-col gap-2">
-                {SUGGESTIONS.map((suggestion) => (
+          <div className="py-4">
+            <p className="text-sm font-medium text-foreground">Nothing asked yet</p>
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+              Ask about anything you&rsquo;ve saved — Sieve answers only from your own library.
+            </p>
+            <ul className="mt-6 divide-y divide-border border-y border-border">
+              {SUGGESTIONS.map((suggestion) => (
+                <li key={suggestion}>
                   <Button
-                    key={suggestion}
-                    variant="outline"
-                    size="sm"
-                    className="justify-start whitespace-normal"
+                    variant="ghost"
+                    className="h-auto min-h-11 w-full justify-start py-2 text-left font-normal whitespace-normal"
                     onClick={() => void sendMessage(suggestion, scope)}
                   >
                     {suggestion}
                   </Button>
-                ))}
-              </div>
-            }
-          />
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
-          messages.map((message) => <ChatMessage key={message.id} message={message} />)
+          <div className="divide-y divide-border">
+            {messages.map((message) => (
+              <ChatMessage key={message.id} message={message} />
+            ))}
+          </div>
         )}
         <div ref={bottomRef} />
       </div>
 
       {status === 'error' && (
-        <ErrorState
-          title="That didn't go through"
-          description={errorMessage ?? 'Something went wrong. Try again.'}
-          action={
-            <Button size="sm" onClick={retry}>
-              <RotateCcw aria-hidden="true" /> Try again
-            </Button>
-          }
-        />
-      )}
-
-      {status === 'budget_exhausted' && (
         <div
-          role="status"
-          className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2.5 text-sm text-foreground"
+          role="alert"
+          className="mb-3 flex flex-wrap items-center justify-between gap-3 border border-rule p-4"
         >
-          <Clock className="size-4 shrink-0 text-warning" aria-hidden="true" />
-          <span>
-            Today&rsquo;s free AI budget is spent — chat resumes {formatResetIn(budgetResetAt)}.
-            Search and the rest of your library still work.
-          </span>
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-medium text-foreground">That didn&rsquo;t go through</p>
+            <p className="text-sm text-muted-foreground">
+              {errorMessage ?? 'Something went wrong. Try again.'}
+            </p>
+          </div>
+          <Button variant="outline" onClick={retry}>
+            <RotateCcw aria-hidden="true" /> Try again
+          </Button>
         </div>
       )}
 
-      <ChatComposer disabled={busy} onSend={(text) => void sendMessage(text, scope)} />
+      {status === 'budget_exhausted' && (
+        <div role="status" className="mb-3 border border-rule p-3 text-sm text-foreground">
+          Today&rsquo;s free AI budget is spent — chat resumes {formatResetIn(budgetResetAt)}.
+          Search and the rest of your library still work.
+        </div>
+      )}
+
+      <div className="shrink-0 border-t border-rule py-4">
+        <ChatComposer disabled={busy} onSend={(text) => void sendMessage(text, scope)} />
+      </div>
     </main>
   )
 }

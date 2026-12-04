@@ -1,9 +1,7 @@
-import { SearchX } from 'lucide-react'
-
-import { renderMarkdown } from './render-markdown'
-
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { renderMarkdown } from './render-markdown'
 import { CitationChips } from './citation-chips'
 import type { ChatMessageVM } from './use-chat-session'
 
@@ -11,48 +9,50 @@ export interface ChatMessageProps {
   message: ChatMessageVM
 }
 
-/** One bubble — user (right-aligned) or assistant (left-aligned), covering every per-message
- *  state this phase's states requirement lists: thinking (streaming, no text yet), streaming
- *  (partial text), grounded-done (text + citation chips), and "nothing-found" (grounded === false:
- *  a distinct, quieter treatment with no citation chips — see docs/API.md §3.8's `grounded` flag). */
+/** One turn of the ledger transcript — a ruled row with the speaker in a fixed left column, not a
+ *  bubble. Covers every per-message state this phase's states requirement lists: thinking
+ *  (streaming, no text yet), streaming (partial text), grounded-done (text + citation chips), and
+ *  "nothing-found" (grounded === false: a quieter, muted treatment with no citation chips — see
+ *  docs/API.md §3.8's `grounded` flag). The parent separates rows with `divide-y`. */
 export function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const isThinking = !isUser && message.streaming && message.content.length === 0
   const isUngrounded = !isUser && !message.streaming && message.grounded === false
 
   return (
-    <div className={cn('flex w-full', isUser ? 'justify-end' : 'justify-start')}>
+    <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-4">
+      <span className="pt-1 font-mono text-xs text-muted-foreground">
+        {isUser ? 'You' : 'Sieve'}
+      </span>
       <div
         className={cn(
-          'max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[75%]',
-          isUser && 'bg-primary text-primary-foreground',
-          !isUser && !isUngrounded && 'border border-border bg-card text-card-foreground',
-          !isUser &&
-            isUngrounded &&
-            'border border-dashed border-border bg-muted text-muted-foreground',
+          'min-w-0 text-base break-words',
+          isUser ? 'font-medium whitespace-pre-wrap text-foreground' : 'leading-relaxed',
+          isUngrounded && 'text-muted-foreground',
         )}
       >
         {isThinking ? (
-          <div className="flex items-center gap-2" aria-live="polite">
+          <div className="flex items-center gap-2 py-1" aria-live="polite">
             <span className="sr-only">Thinking…</span>
-            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-4 w-32" />
           </div>
         ) : (
           <>
             {isUngrounded && (
-              <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <SearchX className="size-3.5" aria-hidden="true" />
-                Nothing found in your library
+              <div className="mb-2">
+                <Badge variant="muted">Nothing found in your library</Badge>
               </div>
             )}
             {/* User text stays verbatim; only the model's answer is markdown-rendered, since
                 markdown is what the model emits and rendering it raw made correct answers look
                 broken. renderMarkdown returns React elements, never HTML. */}
-            <div className={isUser ? 'whitespace-pre-wrap' : undefined}>
+            <div>
               {isUser ? message.content : renderMarkdown(message.content)}
               {message.streaming && (
+                // A static block caret: live streaming is already visible as the text growing,
+                // so the caret itself doesn't need to move.
                 <span
-                  className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-current align-middle"
+                  className="ml-1 inline-block h-4 w-2 bg-current align-text-bottom"
                   aria-hidden="true"
                 />
               )}

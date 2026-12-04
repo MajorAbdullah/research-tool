@@ -14,31 +14,28 @@ export interface CitationChipsProps {
 }
 
 /**
- * The numbered `[1]`/`[2]` reference list under a grounded answer (P13.4) — every chip links to
- * the item detail page. Rendered only when `sources.length > 0`; the caller (ChatMessage) is what
+ * The numbered `[1]`/`[2]` reference list under a grounded answer (P13.4) — square outline
+ * stamps, each linking to the item detail page. Rendered only when `sources.length > 0`; the caller (ChatMessage) is what
  * decides not to render this at all for an ungrounded ("nothing found") turn.
  */
 export function CitationChips({ sources }: CitationChipsProps) {
   if (sources.length === 0) return null
 
   return (
-    <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Sources">
+    <ul className="mt-4 flex flex-wrap gap-2" aria-label="Sources">
       {sources.map((source) => (
-        <li key={source.index}>
+        <li key={source.index} className="min-w-0">
           <a
             href={itemHref(source.item_id)}
             className={[
-              'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card',
-              'px-2.5 text-xs font-medium text-foreground no-underline',
-              'hover:bg-accent hover:text-accent-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+              'inline-flex min-h-11 max-w-full items-center gap-2 border border-border bg-card px-3',
+              'text-sm text-foreground no-underline transition-colors',
+              'hover:border-rule hover:bg-accent',
+              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none',
             ].join(' ')}
           >
-            <span
-              className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground"
-              aria-hidden="true"
-            >
-              {source.index}
+            <span className="shrink-0 font-mono text-xs tabular-nums" aria-hidden="true">
+              [{source.index}]
             </span>
             <span className="max-w-40 truncate sm:max-w-56">{source.title ?? 'Untitled'}</span>
           </a>

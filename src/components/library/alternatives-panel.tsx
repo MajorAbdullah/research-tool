@@ -1,8 +1,5 @@
-import { Shuffle } from 'lucide-react'
-
 import { Badge } from '@/components/ui/badge'
 import { KindBadge } from '@/components/common/kind-badge'
-import { EmptyState } from '@/components/common/empty-state'
 import type { ItemRelation, RelationType } from '@/components/library/types'
 
 const RELATION_LABEL: Record<RelationType, string> = {
@@ -24,36 +21,39 @@ export interface AlternativesPanelProps {
  */
 export function AlternativesPanel({ relations }: AlternativesPanelProps) {
   if (relations.length === 0) {
+    // A plain left-aligned note under the section's rule: nothing here is broken, so nothing here
+    // gets an icon or a box.
     return (
-      <EmptyState
-        icon={Shuffle}
-        title="No related items yet"
-        description="Sieve looks for alternatives and similar saves automatically as your library grows."
-      />
+      <div className="text-sm text-muted-foreground">
+        <p className="font-medium text-foreground">No related items yet</p>
+        <p className="mt-1">
+          Sieve looks for alternatives and similar saves automatically as your library grows.
+        </p>
+      </div>
     )
   }
 
   return (
-    <ul className="space-y-2">
+    <ul className="divide-y divide-border">
       {relations.map((relation) => (
         <li key={relation.item_id}>
           <a
             href={`/items/${relation.item_id}`}
-            className="flex flex-col gap-1 rounded-lg border border-border p-3 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+            className="-mx-3 flex min-h-11 flex-col gap-1 px-3 py-3 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-2">
                 <KindBadge kind={relation.kind} />
                 <span className="truncate text-sm font-medium text-foreground">
                   {relation.title ?? 'Untitled'}
                 </span>
               </span>
-              <Badge variant="secondary" className="shrink-0">
+              <Badge variant="outline" className="shrink-0">
                 {RELATION_LABEL[relation.type]}
               </Badge>
             </div>
             {relation.rationale && (
-              <p className="text-xs text-muted-foreground">{relation.rationale}</p>
+              <p className="text-sm text-muted-foreground">{relation.rationale}</p>
             )}
           </a>
         </li>

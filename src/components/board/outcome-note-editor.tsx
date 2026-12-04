@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react'
-import { MessageSquarePlus, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -52,7 +52,7 @@ export function OutcomeNoteEditor({ itemId, itemTitle, value, className }: Outco
   }
 
   if (value === undefined) {
-    return <Skeleton className={cn('h-9 w-full', className)} />
+    return <Skeleton className={cn('h-11 w-full', className)} />
   }
 
   async function handleSave(): Promise<void> {
@@ -67,17 +67,16 @@ export function OutcomeNoteEditor({ itemId, itemTitle, value, className }: Outco
           <button
             type="button"
             className={cn(
-              'flex min-h-11 w-full items-start gap-2 rounded-md border border-border bg-muted/50 px-2.5 py-2 text-left text-xs',
-              'outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
+              'flex min-h-11 w-full items-start gap-2 border border-border bg-muted px-3 py-3 text-left text-xs text-muted-foreground transition-colors',
+              'outline-none hover:border-rule hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
               className,
             )}
           >
-            <Pencil className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="line-clamp-2 text-muted-foreground">{value}</span>
+            <Pencil className="size-4 shrink-0" aria-hidden="true" />
+            <span className="line-clamp-2">{value}</span>
           </button>
         ) : (
           <Button variant="outline" size="sm" className={cn('w-full', className)}>
-            <MessageSquarePlus className="size-4" aria-hidden="true" />
             Add outcome
           </Button>
         )}
@@ -89,7 +88,7 @@ export function OutcomeNoteEditor({ itemId, itemTitle, value, className }: Outco
             {itemTitle ? (
               <>
                 Worked? Didn&rsquo;t? Why — for{' '}
-                <strong className="text-foreground">{itemTitle}</strong>.
+                <span className="font-medium text-foreground">{itemTitle}</span>.
               </>
             ) : (
               'Worked? Didn’t? Why?'

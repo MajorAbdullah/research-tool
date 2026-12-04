@@ -86,34 +86,32 @@ export function LibraryToolbar({
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Search your library…"
-            aria-label="Search your library"
-            className="pl-9"
+            placeholder="Search your library"
+            aria-label="Search"
+            className="pr-11 pl-9"
           />
           {text.length > 0 && (
             <button
               type="button"
               onClick={() => setText('')}
               aria-label="Clear search"
-              className="absolute top-1/2 right-1 inline-flex size-touch -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute top-1/2 right-0 inline-flex size-touch -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <Button variant="outline" onClick={onOpenFilters} className="relative">
+        <Button variant="outline" onClick={onOpenFilters}>
           <ListFilter className="size-4" aria-hidden="true" />
           Filters
           {activeFilterCount > 0 && (
-            <span className="ml-0.5 inline-flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-              {activeFilterCount}
-            </span>
+            <span className="font-mono text-xs tabular-nums">({activeFilterCount})</span>
           )}
         </Button>
 
         {isSearching ? (
-          <span className="hidden h-11 items-center px-1 text-sm text-muted-foreground sm:flex">
+          <span className="hidden h-11 items-center px-1 font-mono text-xs text-muted-foreground sm:flex">
             Sorted by relevance
           </span>
         ) : (

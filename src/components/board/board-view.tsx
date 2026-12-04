@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useState } from 'react'
-import { Inbox, RotateCcw } from 'lucide-react'
+import { Inbox } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common/empty-state'
@@ -140,7 +140,6 @@ export function BoardView() {
           description="The request failed. Nothing was lost — try again in a moment."
           action={
             <Button size="sm" variant="outline" onClick={() => void refetch()}>
-              <RotateCcw className="size-4" aria-hidden="true" />
               Try again
             </Button>
           }
@@ -184,7 +183,7 @@ export function BoardView() {
               vh-based caps are self-contained and don't need it. The page may scroll vertically
               if content is tall — only horizontal scroll at 390px is the hard requirement.
             */}
-            <div className="hidden gap-3 md:grid md:grid-cols-5 md:items-start">
+            <div className="hidden md:grid md:grid-cols-5 md:divide-x md:divide-border md:border md:border-border">
               {BOARD_COLUMNS.map((column) => (
                 <BoardColumn
                   key={column.key}

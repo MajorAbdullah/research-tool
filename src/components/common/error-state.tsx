@@ -13,11 +13,11 @@ export interface ErrorStateProps {
 }
 
 /**
- * Distinct from EmptyState (same overall shape, different tone and intent):
- * empty means "nothing here yet, here's what to do next"; this means
- * "something went wrong, here's what happened and how to retry." Kept as
- * its own component rather than an EmptyState variant because the two
- * genuinely differ in tone (warning vs neutral) and default content.
+ * Distinct from EmptyState (same left-aligned shape, different intent): empty means "nothing
+ * here yet, here's what to do next"; this means "something went wrong, here's what happened and
+ * how to retry." There is no red in this system — the error is a box ruled in ink, with plain
+ * words. Kept as its own component rather than an EmptyState variant because the two genuinely
+ * differ in weight (hard rule vs dashed rule) and default content.
  */
 export function ErrorState({
   title = 'Something went wrong',
@@ -29,18 +29,16 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-10 text-center',
+        'grid grid-cols-[1rem_1fr] items-start gap-x-2 gap-y-3 border border-rule bg-card p-6',
         className,
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
-        <TriangleAlert className="size-6 text-destructive" aria-hidden="true" />
+      <TriangleAlert className="mt-1 size-4 shrink-0 text-foreground" aria-hidden="true" />
+      <div className="space-y-1">
+        <p className="text-base font-medium text-foreground">{title}</p>
+        <p className="max-w-prose text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="max-w-sm space-y-1">
-        <p className="text-sm font-medium text-foreground">{title}</p>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      {action}
+      {action && <div className="col-start-2">{action}</div>}
     </div>
   )
 }

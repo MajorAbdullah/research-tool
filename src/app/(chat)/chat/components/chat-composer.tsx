@@ -35,7 +35,7 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <div className="flex items-end gap-2">
         <Textarea
           value={text}
@@ -46,7 +46,7 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
           rows={2}
           disabled={disabled}
           aria-invalid={overLimit}
-          className="min-h-11 flex-1 resize-none"
+          className="min-h-11 flex-1 resize-none border-rule"
         />
         <Button
           type="button"
@@ -59,9 +59,9 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
         </Button>
       </div>
       {overLimit && (
-        <p className="text-xs text-destructive">
+        <p className="font-mono text-xs text-foreground tabular-nums">
           {text.length.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()} characters — trim
-          your question to send it.
+          your question to send it
         </p>
       )}
     </div>

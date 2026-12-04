@@ -12,17 +12,18 @@ import { cva, type VariantPropsOf } from '@/components/ui/variants'
  * `<button>`, not turned into one here.
  */
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap',
+  // A "stamp": square, ruled, typewriter mono. The catalogue's label for kind/status/tier.
+  'inline-flex items-center gap-1 rounded-none border px-1.5 py-0.5 font-mono text-xs leading-4 w-fit whitespace-nowrap',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
+        default: 'border-primary bg-transparent text-primary',
+        secondary: 'border-rule bg-transparent text-foreground',
         outline: 'border-border bg-transparent text-foreground',
-        muted: 'border-transparent bg-muted text-muted-foreground',
-        destructive: 'border-transparent bg-destructive text-destructive-foreground',
-        warning: 'border-transparent bg-warning text-warning-foreground',
-        success: 'border-transparent bg-success text-success-foreground',
+        muted: 'border-border bg-transparent text-muted-foreground',
+        destructive: 'border-rule bg-foreground text-background',
+        warning: 'border-warning bg-transparent text-warning',
+        success: 'border-success bg-transparent text-success',
       },
     },
     defaultVariants: {

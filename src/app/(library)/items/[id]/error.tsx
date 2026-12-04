@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { TriangleAlert } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/common/error-state'
@@ -24,8 +23,7 @@ export default function ItemDetailError({
         title="Couldn't load this item"
         description="Something went wrong loading this page. Your data is fine — try again."
         action={
-          <Button size="sm" variant="outline" onClick={reset}>
-            <TriangleAlert className="size-4" aria-hidden="true" />
+          <Button variant="outline" onClick={reset}>
             Try again
           </Button>
         }

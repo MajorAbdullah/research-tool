@@ -1,8 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Upload } from 'lucide-react'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/use-toast'
 
@@ -90,6 +90,8 @@ export function ImportClient() {
 
   const kinds = status ? Object.entries(status.byKind).filter(([, n]) => n > 0) : []
   const willImport = status ? status.totalLinks - status.duplicateCount : 0
+  // Progress is drawn with scaleX, not width: animating width forces layout on every poll tick.
+  const progress = status && status.totalLinks ? Math.min(1, status.done / status.totalLinks) : 0
 
   return (
     <div className="grid gap-4">
@@ -106,16 +108,15 @@ export function ImportClient() {
             const f = e.dataTransfer.files[0]
             if (f) upload(f)
           }}
-          className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-            dragging ? 'border-primary bg-primary/5' : 'border-border'
+          className={`border border-dashed border-rule p-6 transition-colors sm:p-8 ${
+            dragging ? 'bg-accent' : 'bg-transparent'
           }`}
         >
-          <Upload className="mx-auto size-8 text-muted-foreground" aria-hidden />
-          <p className="mt-3 text-sm font-medium text-foreground">Drop your WhatsApp export here</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            A <code className="text-xs">_chat.txt</code> or the whole{' '}
-            <code className="text-xs">.zip</code> — up to 50 MB. Nothing is imported until you
-            confirm.
+          <p className="text-base font-medium text-foreground">Drop your WhatsApp export here</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A <code className="font-mono text-xs">_chat.txt</code> or the whole{' '}
+            <code className="font-mono text-xs">.zip</code> — up to 50 MB. Nothing is imported until
+            you confirm.
           </p>
           <input
             ref={fileInput}
@@ -127,122 +128,117 @@ export function ImportClient() {
               if (f) upload(f)
             }}
           />
-          <Button
-            className="mt-4 min-h-11"
-            onClick={() => fileInput.current?.click()}
-            disabled={busy}
-          >
+          <Button className="mt-6" onClick={() => fileInput.current?.click()} disabled={busy}>
             {busy ? 'Reading…' : 'Choose file'}
           </Button>
         </div>
       ) : (
-        <div className="rounded-lg border border-border bg-card p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-foreground">
+        <div className="border border-border bg-card">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule p-4">
+            <h2 className="text-lg font-medium text-foreground">
               {status.state === 'previewed' ? 'Preview' : `Import ${status.state}`}
             </h2>
-            <code className="text-xs text-muted-foreground">{status.id}</code>
+            <code className="font-mono text-xs text-muted-foreground">{status.id}</code>
           </div>
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div>
-              <dt className="text-xs text-muted-foreground">Links found</dt>
-              <dd className="text-xl font-semibold text-foreground">{status.totalLinks}</dd>
+          <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+            <div className="bg-card p-4">
+              <dt className="text-sm text-muted-foreground">Links found</dt>
+              <dd className="mt-1 font-mono text-xl font-medium text-foreground tabular-nums">
+                {status.totalLinks}
+              </dd>
             </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Already saved</dt>
-              <dd className="text-xl font-semibold text-foreground">{status.duplicateCount}</dd>
+            <div className="bg-card p-4">
+              <dt className="text-sm text-muted-foreground">Already saved</dt>
+              <dd className="mt-1 font-mono text-xl font-medium text-foreground tabular-nums">
+                {status.duplicateCount}
+              </dd>
             </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Will import</dt>
-              <dd className="text-xl font-semibold text-foreground">{willImport}</dd>
+            <div className="bg-card p-4">
+              <dt className="text-sm text-muted-foreground">Will import</dt>
+              <dd className="mt-1 font-mono text-xl font-medium text-foreground tabular-nums">
+                {willImport}
+              </dd>
             </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">
+            <div className="bg-card p-4">
+              <dt className="text-sm text-muted-foreground">
                 {status.state === 'running' ? 'Remaining' : 'Est. time'}
               </dt>
-              <dd className="text-xl font-semibold text-foreground">{status.etaHuman ?? '—'}</dd>
+              <dd className="mt-1 font-mono text-xl font-medium text-foreground tabular-nums">
+                {status.etaHuman ?? '—'}
+              </dd>
             </div>
           </dl>
 
-          {kinds.length ? (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {kinds.map(([k, n]) => (
-                <span
-                  key={k}
-                  className="rounded-md border border-border px-2 py-0.5 text-xs text-foreground"
-                >
-                  {k} {n}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          {status.state === 'running' || status.state === 'paused' ? (
-            <div className="mt-4">
-              <div className="h-2 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full bg-primary transition-all"
-                  style={{
-                    width: `${status.totalLinks ? Math.round((status.done / status.totalLinks) * 100) : 0}%`,
-                  }}
-                />
+          <div className="space-y-4 border-t border-border p-4">
+            {kinds.length ? (
+              <div className="flex flex-wrap gap-2">
+                {kinds.map(([k, n]) => (
+                  <Badge key={k} variant="outline" className="tabular-nums">
+                    {k} {n}
+                  </Badge>
+                ))}
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {status.done} done · {status.queued} queued
-                {status.failed > 0 ? ` · ${status.failed} failed` : ''}
-              </p>
+            ) : null}
+
+            {status.state === 'running' || status.state === 'paused' ? (
+              <div>
+                <div className="h-2 overflow-hidden bg-muted">
+                  <div
+                    className="h-full origin-left bg-foreground transition-transform"
+                    style={{ transform: `scaleX(${progress})` }}
+                  />
+                </div>
+                <p className="mt-2 font-mono text-xs text-muted-foreground tabular-nums">
+                  {status.done} done · {status.queued} queued
+                  {status.failed > 0 ? ` · ${status.failed} failed` : ''}
+                </p>
+              </div>
+            ) : null}
+
+            {status.error ? (
+              <p className="border border-rule p-3 text-sm text-foreground">{status.error}</p>
+            ) : null}
+
+            <div className="flex flex-wrap gap-2">
+              {status.state === 'previewed' ? (
+                <Button
+                  disabled={busy || willImport === 0}
+                  onClick={() => void post({ import_id: status.id, action: 'commit' }, false)}
+                >
+                  Import {willImport} link{willImport === 1 ? '' : 's'}
+                </Button>
+              ) : null}
+              {status.state === 'running' ? (
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void post({ import_id: status.id, action: 'pause' }, false)}
+                >
+                  Pause
+                </Button>
+              ) : null}
+              {status.state === 'paused' ? (
+                <Button
+                  disabled={busy}
+                  onClick={() => void post({ import_id: status.id, action: 'resume' }, false)}
+                >
+                  Resume
+                </Button>
+              ) : null}
+              <Button variant="ghost" onClick={() => setStatus(null)}>
+                {status.state === 'completed' ? 'Import another' : 'Start over'}
+              </Button>
             </div>
-          ) : null}
 
-          {status.error ? (
-            <p className="mt-4 flex items-start gap-2 rounded-md bg-destructive/10 p-3 text-xs text-destructive">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {status.error}
-            </p>
-          ) : null}
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {status.state === 'previewed' ? (
-              <Button
-                className="min-h-11"
-                disabled={busy || willImport === 0}
-                onClick={() => void post({ import_id: status.id, action: 'commit' }, false)}
-              >
-                Import {willImport} link{willImport === 1 ? '' : 's'}
-              </Button>
+            {status.state === 'previewed' && willImport > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Links are released gradually to stay inside the daily AI budget, so a large backlog
+                drains over hours and picks up again automatically after the reset. You can close
+                this page.
+              </p>
             ) : null}
-            {status.state === 'running' ? (
-              <Button
-                variant="outline"
-                className="min-h-11"
-                disabled={busy}
-                onClick={() => void post({ import_id: status.id, action: 'pause' }, false)}
-              >
-                Pause
-              </Button>
-            ) : null}
-            {status.state === 'paused' ? (
-              <Button
-                className="min-h-11"
-                disabled={busy}
-                onClick={() => void post({ import_id: status.id, action: 'resume' }, false)}
-              >
-                Resume
-              </Button>
-            ) : null}
-            <Button variant="ghost" className="min-h-11" onClick={() => setStatus(null)}>
-              {status.state === 'completed' ? 'Import another' : 'Start over'}
-            </Button>
           </div>
-
-          {status.state === 'previewed' && willImport > 0 ? (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Links are released gradually to stay inside the daily AI budget, so a large backlog
-              drains over hours and picks up again automatically after the reset. You can close this
-              page.
-            </p>
-          ) : null}
         </div>
       )}
     </div>

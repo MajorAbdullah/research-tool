@@ -13,42 +13,50 @@ export interface ReaderViewProps {
 
 /**
  * Deliverable #9 — collapsible reader for `content_text`/transcript. Collapsed by default at a
- * fixed max-height with a fade-out cue (long transcripts routinely run to thousands of words —
- * plan §10.2.4's "long transcripts don't break layout" is exactly this: never let raw text push
- * the rest of the page down by default). `whitespace-pre-wrap` preserves a transcript's own line
- * breaks without ever needing horizontal scroll — text wraps, it never truncates a line instead.
+ * fixed max-height, cut off flat with a "Show more" row beneath (long transcripts routinely run to
+ * thousands of words — plan §10.2.4's "long transcripts don't break layout" is exactly this: never
+ * let raw text push the rest of the page down by default). `whitespace-pre-wrap` preserves a
+ * transcript's own line breaks without ever needing horizontal scroll — text wraps, it never
+ * truncates a line instead.
  */
 export function ReaderView({ title, content }: ReaderViewProps) {
   const [expanded, setExpanded] = useState(false)
+  const toggle = () => setExpanded((value) => !value)
 
   return (
-    <div className="rounded-lg border border-border">
+    <div>
       <Button
-        variant="ghost"
-        onClick={() => setExpanded((value) => !value)}
+        variant="outline"
+        onClick={toggle}
         aria-expanded={expanded}
-        className="w-full justify-between rounded-b-none px-4 font-semibold"
+        className="w-full justify-between px-4"
       >
         {title}
         {expanded ? (
-          <ChevronUp className="size-4" aria-hidden="true" />
+          <ChevronUp aria-hidden="true" className="size-4" />
         ) : (
-          <ChevronDown className="size-4" aria-hidden="true" />
+          <ChevronDown aria-hidden="true" className="size-4" />
         )}
       </Button>
-      <div
-        className={cn(
-          'relative overflow-hidden border-t border-border bg-card px-4 py-4 text-sm whitespace-pre-wrap text-foreground',
-          expanded ? 'max-h-none' : 'max-h-48',
-        )}
-      >
-        {content}
-        {!expanded && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card to-transparent"
-          />
-        )}
+      <div className="border border-t-0 border-rule bg-card">
+        <div
+          className={cn(
+            'overflow-hidden px-4 py-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground',
+            expanded ? 'max-h-none' : 'max-h-64',
+          )}
+        >
+          {content}
+        </div>
+        <div className="border-t border-border">
+          <Button
+            variant="ghost"
+            onClick={toggle}
+            aria-expanded={expanded}
+            className="w-full justify-start px-4 text-muted-foreground"
+          >
+            {expanded ? 'Show less' : 'Show more'}
+          </Button>
+        </div>
       </div>
     </div>
   )

@@ -26,8 +26,10 @@ export function NoteEditor({ note, onSave, isSaving }: NoteEditorProps) {
   const dirty = draft !== (note ?? '')
 
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor="item-note">Your note</Label>
+    <div className="space-y-2">
+      <Label htmlFor="item-note" className="block text-xs text-muted-foreground">
+        Your note
+      </Label>
       <Textarea
         id="item-note"
         value={draft}
@@ -40,7 +42,6 @@ export function NoteEditor({ note, onSave, isSaving }: NoteEditorProps) {
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => setDraft(note ?? '')}
             disabled={isSaving}
           >
@@ -48,7 +49,6 @@ export function NoteEditor({ note, onSave, isSaving }: NoteEditorProps) {
           </Button>
           <Button
             type="button"
-            size="sm"
             onClick={() => onSave(draft.trim() ? draft : null)}
             disabled={isSaving}
           >

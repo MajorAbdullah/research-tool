@@ -30,14 +30,14 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
-        <code key={key} className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em]">
+        <code key={key} className="bg-muted px-1 font-mono text-sm">
           {part.slice(1, -1)}
         </code>
       )
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
       return (
-        <em key={key} className="italic">
+        <em key={key} className="font-medium not-italic">
           {part.slice(1, -1)}
         </em>
       )

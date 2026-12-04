@@ -4,7 +4,7 @@
  * The web paste box (docs/API.md-adjacent plan 8.6/8.7): paste one or many newline-separated
  * URLs, each becomes its own queued item, and each row polls its own live pipeline progress.
  *
- * Reuses P5's design system (`ItemCard`, `Button`, `Textarea`, `EmptyState`) rather than
+ * Reuses P5's design system (`ItemCard`, `Button`, `Textarea`) rather than
  * inventing new primitives, per this phase's brief. `ItemCard` expects the exact `ItemSummary`
  * shape docs/API.md defines — this page's `/api/v1/items/:id` responses satisfy that structurally
  * (same field names/types), so no adapter layer is needed between "what the API returns" and
@@ -12,10 +12,10 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { Link2, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { EmptyState } from '@/components/common/empty-state'
+import { CatalogueNumber } from '@/components/common/catalogue-number'
 import { ItemCard } from '@/components/common/item-card'
 import type { ItemWire } from '@/services/wire-types'
 
@@ -193,20 +193,21 @@ export default function CapturePastePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold text-foreground">Capture links</h1>
-        <p className="text-sm text-muted-foreground">
+      <header className="border-b border-rule pb-4">
+        <h1 className="text-2xl font-medium text-foreground md:text-3xl">Capture links</h1>
+        <p className="mt-1 font-mono text-xs text-muted-foreground">
           Paste one or more URLs, one per line. Each becomes its own item in your library.
         </p>
-      </div>
+      </header>
 
-      <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3">
+      <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
         <Textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={'https://example.com/a-great-article\nhttps://youtube.com/watch?v=...'}
           rows={6}
           aria-label="URLs to save, one per line"
+          className="border-rule"
         />
         <Button
           type="submit"
@@ -224,19 +225,20 @@ export default function CapturePastePage() {
       </form>
 
       {rows.length === 0 ? (
-        <EmptyState
-          icon={Link2}
-          title="Nothing captured yet"
-          description="Paste a link above to add it to your library."
-        />
+        <div className="border-t border-border pt-4">
+          <p className="text-sm font-medium text-foreground">Nothing captured yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Paste a link above to add it to your library.
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {rows.map((row, index) => {
             if (row.kind === 'pending') {
               return (
                 <div
                   key={`${row.url}-${index}`}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground"
+                  className="flex items-center gap-2 border border-border bg-card p-4 text-sm text-muted-foreground"
                 >
                   <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
                   <span className="truncate">{row.url}</span>
@@ -248,9 +250,9 @@ export default function CapturePastePage() {
                 <div
                   key={`${row.url}-${index}`}
                   role="alert"
-                  className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"
+                  className="space-y-1 border border-rule p-4 text-sm"
                 >
-                  <p className="truncate font-medium text-destructive">{row.url}</p>
+                  <p className="truncate font-medium text-foreground">{row.url}</p>
                   <p className="text-muted-foreground">{row.message}</p>
                 </div>
               )
@@ -259,17 +261,20 @@ export default function CapturePastePage() {
               return (
                 <div
                   key={row.id}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground"
+                  className="space-y-2 border border-border bg-card p-4 text-sm text-muted-foreground"
                 >
-                  <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
-                  <span className="truncate">{row.url}</span>
+                  <CatalogueNumber id={row.id} />
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                    <span className="truncate">{row.url}</span>
+                  </div>
                 </div>
               )
             }
             return (
-              <div key={row.id} className="space-y-1">
+              <div key={row.id} className="space-y-2">
                 <ItemCard item={row.item} />
-                <p className="px-1 text-xs text-muted-foreground">
+                <p className="font-mono text-xs text-muted-foreground">
                   {describeProgress(row.item)}
                   {row.duplicate ? ' · already in your library' : ''}
                 </p>

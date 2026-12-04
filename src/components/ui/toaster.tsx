@@ -13,10 +13,10 @@ const variantIcon: Record<ToastVariant, typeof CircleCheckBig | null> = {
 }
 
 const variantClass: Record<ToastVariant, string> = {
-  default: 'border-border bg-card text-card-foreground',
-  success: 'border-success/30 bg-success/10 text-foreground [&_svg]:text-success',
-  warning: 'border-warning/30 bg-warning/10 text-foreground [&_svg]:text-warning',
-  destructive: 'border-destructive/30 bg-destructive/10 text-foreground [&_svg]:text-destructive',
+  default: 'border-rule bg-card text-card-foreground',
+  success: 'border-rule bg-card text-card-foreground [&_svg]:text-success',
+  warning: 'border-warning bg-card text-card-foreground [&_svg]:text-warning',
+  destructive: 'border-rule bg-card text-card-foreground',
 }
 
 function ToastRow({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: string) => void }) {
@@ -27,7 +27,7 @@ function ToastRow({ toast, onDismiss }: { toast: ToastData; onDismiss: (id: stri
     <div
       role="status"
       className={cn(
-        'pointer-events-auto flex w-full items-start gap-3 rounded-lg border p-4 shadow-lg sm:w-96',
+        'pointer-events-auto flex w-full items-start gap-3 rounded-none border p-4 sm:w-96',
         variantClass[variant],
       )}
     >

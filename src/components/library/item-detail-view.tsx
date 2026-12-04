@@ -1,12 +1,13 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { ExternalLink } from 'lucide-react'
 
+import { CatalogueNumber } from '@/components/common/catalogue-number'
 import { KindBadge } from '@/components/common/kind-badge'
 import { StatusPill } from '@/components/common/status-pill'
 import { ExtractionTierWarning } from '@/components/common/extraction-tier-warning'
 import { ErrorState } from '@/components/common/error-state'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlternativesPanel } from '@/components/library/alternatives-panel'
 import { formatDate } from '@/components/library/format'
@@ -24,14 +25,40 @@ export interface ItemDetailViewProps {
   initialItem: ItemDetail
 }
 
-function SectionHeading({ children }: { children: ReactNode }) {
-  return <h2 className="mb-3 text-sm font-semibold text-foreground">{children}</h2>
+/** The tier is shown on every item, `full` included — a missing stamp must never read as "all good" by omission. */
+const TIER_STAMP: Record<
+  ItemDetail['extraction_tier'],
+  { label: string; variant: 'muted' | 'warning' }
+> = {
+  full: { label: 'Full extraction', variant: 'muted' },
+  partial: { label: 'Partial extraction', variant: 'warning' },
+  metadata_only: { label: 'Metadata only', variant: 'warning' },
+}
+
+/** `https://www.example.com/a` -> `example.com`; null for a URL the browser can't parse. */
+function domainOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return null
+  }
+}
+
+function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="mb-3 text-xs font-medium text-muted-foreground">
+      {children}
+    </h2>
+  )
 }
 
 /**
  * Top-level client orchestrator for `/items/:id` (deliverables #6-11). Server Component
  * `page.tsx` fetches the item once and hands it here as `initialItem`; every edit/retry from this
  * point on goes through `useItemDetail`'s two mutations against the real, versioned HTTP API.
+ *
+ * Layout reads as a catalogue card: a ruled header (number, stamps, title, source), then the
+ * summary typeset as the card itself, then ledger sections down the page.
  */
 export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
   const { item, isError, refetch, patch, isPatching, retry, isRetrying, retryingStage } =
@@ -44,7 +71,7 @@ export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
           title="Couldn't load this item"
           description="Something went wrong. Your data is fine — try again."
           action={
-            <Button size="sm" variant="outline" onClick={() => refetch()}>
+            <Button variant="outline" onClick={() => refetch()}>
               Try again
             </Button>
           }
@@ -59,42 +86,51 @@ export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
   if (!item) return null
 
   const isGithub = item.kind === 'github' && item.kind_fields
+  const domain = domainOf(item.canonical_url)
+  const tierStamp = TIER_STAMP[item.extraction_tier]
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
       <a
         href="/library"
-        className="mb-4 inline-flex h-11 items-center text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="mb-4 inline-flex h-11 items-center text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         ← Back to library
       </a>
 
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="border-b border-rule pb-6">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <CatalogueNumber id={item.id} />
           <KindBadge kind={item.kind} />
           <StatusPill status={item.status} />
+          <Badge variant={tierStamp.variant}>
+            <span className="sr-only">Extraction: </span>
+            {tierStamp.label}
+          </Badge>
+          {domain && <span className="font-mono text-xs text-muted-foreground">{domain}</span>}
         </div>
 
-        <h1 className="text-2xl font-semibold text-balance text-foreground">
+        <h1 className="mt-4 text-2xl font-medium text-balance text-foreground md:text-3xl">
           {item.title ?? 'Untitled'}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <a
+          href={item.canonical_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex min-h-11 items-center font-mono text-xs break-all text-muted-foreground underline decoration-border decoration-1 underline-offset-4 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="sr-only">Open source: </span>
+          {item.canonical_url}
+        </a>
+
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground tabular-nums">
           {item.author && <span>{item.author}</span>}
           <span>Saved {formatDate(item.created_at)}</span>
           {item.published_at && <span>Published {formatDate(item.published_at)}</span>}
-          <a
-            href={item.canonical_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Open source
-            <ExternalLink className="size-3.5" aria-hidden="true" />
-          </a>
-        </div>
+        </p>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           <StarToggleButton
             starred={item.starred}
             isSaving={isPatching}
@@ -112,12 +148,7 @@ export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
         className="mt-6"
         action={
           item.extraction_tier !== 'full' ? (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => retry('extract')}
-              disabled={isRetrying}
-            >
+            <Button variant="outline" onClick={() => retry('extract')} disabled={isRetrying}>
               Re-extract now
             </Button>
           ) : undefined
@@ -126,31 +157,46 @@ export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
-          <section aria-labelledby="summary-heading">
-            <SectionHeading>
-              <span id="summary-heading">Summary</span>
-            </SectionHeading>
-            {item.summary_tldr ? (
-              <p className="text-sm text-foreground">{item.summary_tldr}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground italic">Not summarized yet.</p>
-            )}
-            {item.summary_bullets.length > 0 && (
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-foreground">
-                {item.summary_bullets.map((bullet, i) => (
-                  // Bullets are opaque LLM output with no stable id of their own; index is safe
-                  // here because this list is never reordered/filtered independently of the item.
-                  <li key={`${item.id}-bullet-${i}`}>{bullet}</li>
-                ))}
-              </ul>
-            )}
+          {/* The catalogue card: the one rich moment on the page. Ink on paper, nothing else. */}
+          <section aria-labelledby="summary-heading" className="border border-rule bg-card p-6">
+            <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
+              <h2 id="summary-heading" className="font-mono text-xs text-muted-foreground">
+                Summary
+              </h2>
+              <CatalogueNumber id={item.id} />
+            </div>
+            <div className="pt-6">
+              {item.summary_tldr ? (
+                <p className="text-lg leading-relaxed text-foreground">{item.summary_tldr}</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">Not summarized yet.</p>
+              )}
+              {item.summary_bullets.length > 0 && (
+                <ol className="mt-6 divide-y divide-border border-t border-border">
+                  {item.summary_bullets.map((bullet, i) => (
+                    // Bullets are opaque LLM output with no stable id of their own; index is safe
+                    // here because this list is never reordered/filtered independently of the item.
+                    <li
+                      key={`${item.id}-bullet-${i}`}
+                      className="flex items-baseline gap-4 py-2 text-base text-foreground"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-6 shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0">{bullet}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </section>
 
           {isGithub && item.kind_fields && (
-            <section aria-labelledby="repo-heading">
-              <SectionHeading>
-                <span id="repo-heading">Repository</span>
-              </SectionHeading>
+            <section aria-labelledby="repo-heading" className="border-t border-border pt-4">
+              <SectionHeading id="repo-heading">Repository</SectionHeading>
               <GithubRepoTable fields={item.kind_fields} />
             </section>
           )}
@@ -164,23 +210,21 @@ export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
             </section>
           )}
 
-          <section aria-labelledby="alternatives-heading">
-            <SectionHeading>
-              <span id="alternatives-heading">Alternatives &amp; related</span>
-            </SectionHeading>
+          <section aria-labelledby="alternatives-heading" className="border-t border-border pt-4">
+            <SectionHeading id="alternatives-heading">Alternatives &amp; related</SectionHeading>
             <AlternativesPanel relations={item.relations} />
           </section>
         </div>
 
         <div className="space-y-8">
-          <section aria-labelledby="note-heading">
+          <section aria-labelledby="note-heading" className="border-t border-border pt-4">
             <h2 id="note-heading" className="sr-only">
               Your note
             </h2>
             <NoteEditor note={item.note} isSaving={isPatching} onSave={(note) => patch({ note })} />
           </section>
 
-          <section aria-labelledby="tags-heading">
+          <section aria-labelledby="tags-heading" className="border-t border-border pt-4">
             <h2 id="tags-heading" className="sr-only">
               Tags and topic
             </h2>
@@ -194,13 +238,11 @@ export function ItemDetailView({ itemId, initialItem }: ItemDetailViewProps) {
           </section>
 
           {item.failure_reason && (
-            <section aria-labelledby="failure-heading">
-              <SectionHeading>
-                <span id="failure-heading">Failure reason</span>
-              </SectionHeading>
-              <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                {item.failure_reason}
-              </p>
+            <section aria-labelledby="failure-heading" className="border border-rule p-4">
+              <h2 id="failure-heading" className="font-mono text-xs text-muted-foreground">
+                Failure reason
+              </h2>
+              <p className="mt-2 text-sm text-foreground">{item.failure_reason}</p>
             </section>
           )}
         </div>

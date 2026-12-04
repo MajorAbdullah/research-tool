@@ -119,8 +119,8 @@ export function SheetContent({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       className={cn(
-        'm-0 max-w-none overflow-y-auto border border-border bg-card p-6 text-card-foreground shadow-lg',
-        'backdrop:bg-black/50',
+        'm-0 max-w-none overflow-y-auto border border-rule bg-card p-6 text-card-foreground',
+        'backdrop:bg-black/40',
         sheetSideVariants({ side }),
         className,
       )}
@@ -151,11 +151,7 @@ export function SheetHeader({ className, ...props }: HTMLAttributes<HTMLDivEleme
 export function SheetTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   const { titleId } = useSheetContext('SheetTitle')
   return (
-    <h2
-      id={titleId}
-      className={cn('text-lg font-semibold text-foreground', className)}
-      {...props}
-    />
+    <h2 id={titleId} className={cn('text-lg font-medium text-foreground', className)} {...props} />
   )
 }
 

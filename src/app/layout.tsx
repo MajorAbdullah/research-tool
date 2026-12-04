@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import Script from 'next/script'
+import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 
 import '@/app/globals.css'
 import { SidebarNav } from '@/components/common/sidebar-nav'
@@ -8,6 +9,21 @@ import { BottomNav } from '@/components/common/bottom-nav'
 import { RegisterServiceWorker } from '@/components/common/register-service-worker'
 import { ThemeToggle } from '@/components/common/theme-toggle'
 import { Toaster } from '@/components/ui/toaster'
+
+// Self-hosted at build time by next/font (no runtime request to Google). Plex is not a variable
+// font, so the two weights the design allows are listed explicitly.
+const plexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-plex-sans',
+  display: 'swap',
+})
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Sieve',
@@ -31,17 +47,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  // The two hex values below are the sRGB-rendered equivalent of
-  // globals.css's --background token in each mode (computed once, not
-  // guessed) — a <meta name="theme-color"> tag can't reference a CSS
+  // The two hex values below must equal globals.css's --background token in
+  // each mode — a <meta name="theme-color"> tag can't reference a CSS
   // variable, so this is the one place a literal color value is
   // unavoidable. It only follows the OS media query, not a manual
   // [data-theme] override from ThemeToggle; keeping the browser chrome in
   // sync with a forced override would need client JS to rewrite this meta
   // tag, which isn't worth it for a chrome tint.
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfcfd' },
-    { media: '(prefers-color-scheme: dark)', color: '#0c1015' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#121212' },
   ],
 }
 
@@ -68,7 +83,11 @@ try {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${plexSans.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen bg-background text-foreground antialiased">
         <Script
           id="theme-init"
@@ -84,9 +103,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-              <span className="text-base font-semibold text-foreground md:hidden">Sieve</span>
-              <span className="hidden md:block" aria-hidden="true" />
+            {/* Mobile only: on desktop the wordmark and the theme toggle live in the sidebar. */}
+            <header className="flex h-12 shrink-0 items-center justify-between border-b border-rule px-4 md:hidden">
+              <span className="text-lg font-medium text-foreground">Sieve</span>
               <ThemeToggle />
             </header>
 

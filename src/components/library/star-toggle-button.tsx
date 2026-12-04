@@ -16,7 +16,7 @@ export function StarToggleButton({ starred, onToggle, isSaving }: StarToggleButt
   return (
     <Button
       type="button"
-      variant={starred ? 'default' : 'outline'}
+      variant={starred ? 'secondary' : 'outline'}
       onClick={onToggle}
       disabled={isSaving}
       aria-pressed={starred}

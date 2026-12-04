@@ -10,9 +10,9 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { CircleCheck, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { CatalogueNumber } from '@/components/common/catalogue-number'
 import { KindBadge } from '@/components/common/kind-badge'
 import { StatusPill } from '@/components/common/status-pill'
 import { ExtractionTierWarning } from '@/components/common/extraction-tier-warning'
@@ -79,9 +79,11 @@ export function ConfirmClient() {
 
   if (error) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-4 py-8 text-center">
-        <TriangleAlert className="size-12 text-destructive" aria-hidden="true" />
-        <p className="text-base text-foreground">
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-8">
+        <header className="border-b border-rule pb-4">
+          <h1 className="text-2xl font-medium text-foreground md:text-3xl">Link not saved</h1>
+        </header>
+        <p role="alert" className="border border-rule p-4 text-sm text-foreground">
           {ERROR_MESSAGES[error] ?? 'Something went wrong.'}
         </p>
         <Button onClick={() => router.push('/capture')}>Go to Capture</Button>
@@ -90,34 +92,43 @@ export function ConfirmClient() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-4 py-8 text-center">
-      <CircleCheck className="size-12 text-success" aria-hidden="true" />
-
-      <div className="space-y-1">
-        <p className="text-lg font-semibold text-foreground">
-          {duplicate ? 'Already in Sieve' : 'Saved to Sieve'}
-        </p>
-        {item && (
-          <div className="flex items-center justify-center gap-2">
-            <KindBadge kind={item.kind} />
-            <StatusPill status={item.status} />
-          </div>
-        )}
-        {item?.title && (
-          <p className="max-w-xs truncate text-sm text-muted-foreground">{item.title}</p>
-        )}
-      </div>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-8">
+      <header className="border-b border-rule pb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="text-2xl font-medium text-foreground md:text-3xl">
+            {duplicate ? 'Already in Sieve' : 'Saved to Sieve'}
+          </h1>
+          {id && <CatalogueNumber id={id} />}
+        </div>
+      </header>
 
       {item && (
-        <ExtractionTierWarning
-          tier={item.extraction_tier}
-          variant="detailed"
-          className="w-full text-left"
-        />
+        <dl className="divide-y divide-border border-b border-border text-sm">
+          <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+            <dt className="font-mono text-xs text-muted-foreground">Kind</dt>
+            <dd>
+              <KindBadge kind={item.kind} />
+            </dd>
+          </div>
+          <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+            <dt className="font-mono text-xs text-muted-foreground">Status</dt>
+            <dd>
+              <StatusPill status={item.status} />
+            </dd>
+          </div>
+          {item.title && (
+            <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+              <dt className="font-mono text-xs text-muted-foreground">Title</dt>
+              <dd className="min-w-0 truncate text-foreground">{item.title}</dd>
+            </div>
+          )}
+        </dl>
       )}
 
+      {item && <ExtractionTierWarning tier={item.extraction_tier} variant="detailed" />}
+
       {addingNote ? (
-        <div className="w-full space-y-2 text-left">
+        <div className="w-full space-y-2">
           <Textarea
             value={note}
             onChange={(event) => setNote(event.target.value)}

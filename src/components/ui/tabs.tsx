@@ -65,7 +65,7 @@ export function TabsList({ className, ...props }: HTMLAttributes<HTMLDivElement>
     <div
       role="tablist"
       className={cn(
-        'inline-flex items-center gap-1 rounded-md bg-muted p-1 text-muted-foreground',
+        'inline-flex items-center gap-0 border-b border-border text-muted-foreground',
         className,
       )}
       {...props}
@@ -121,10 +121,10 @@ export function TabsTrigger({ value, className, onKeyDown, ...props }: TabsTrigg
       onClick={() => setValue(value)}
       onKeyDown={handleKeyDown}
       className={cn(
-        'inline-flex h-11 min-w-11 items-center justify-center rounded-sm px-3 text-sm font-medium whitespace-nowrap',
+        '-mb-px inline-flex h-11 min-w-11 items-center justify-center border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors',
         'outline-none focus-visible:ring-2 focus-visible:ring-ring',
         'disabled:pointer-events-none disabled:opacity-50',
-        selected ? 'bg-background text-foreground shadow-sm' : 'hover:text-foreground',
+        selected ? 'border-rule text-foreground' : 'border-transparent hover:text-foreground',
         className,
       )}
       {...props}

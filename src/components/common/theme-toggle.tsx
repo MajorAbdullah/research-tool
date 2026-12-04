@@ -66,8 +66,12 @@ function applyTheme(mode: ThemeMode) {
  * pre-hydration script has already applied the correct `data-theme` before
  * paint, so this component only governs the icon/label — there is never a
  * flash of the wrong theme.
+ *
+ * Two presentations of the same control: the default is a bare 44x44 icon button (mobile header,
+ * gallery); `showLabel` renders a full-width row in the sidebar's nav-row style, naming the
+ * control and stating the current mode in mono.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
   const mode = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const cycle = useCallback(() => applyTheme(NEXT_MODE[mode]), [mode])
 
@@ -76,11 +80,24 @@ export function ThemeToggle() {
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size={showLabel ? 'default' : 'icon'}
       onClick={cycle}
+      className={
+        showLabel
+          ? 'w-full justify-start px-3 font-normal text-muted-foreground hover:text-foreground'
+          : undefined
+      }
       aria-label={`Theme: ${MODE_LABEL[mode]}. Click to switch to ${MODE_LABEL[NEXT_MODE[mode]]}.`}
     >
       <Icon className="size-4" aria-hidden="true" />
+      {showLabel ? (
+        <>
+          Theme
+          <span className="ml-auto font-mono text-xs text-muted-foreground">
+            {MODE_LABEL[mode].toLowerCase()}
+          </span>
+        </>
+      ) : null}
     </Button>
   )
 }

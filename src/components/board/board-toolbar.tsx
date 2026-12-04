@@ -6,8 +6,6 @@
  * the filter narrows every column at once, not one column independently of the rest).
  */
 
-import { Filter, RotateCcw } from 'lucide-react'
-
 import { Select } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
@@ -22,11 +20,8 @@ export interface BoardToolbarProps {
 
 export function BoardToolbar({ filters, onChange, topics }: BoardToolbarProps) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="flex items-center gap-1.5 pb-2.5 text-sm font-medium text-muted-foreground">
-        <Filter className="size-4" aria-hidden="true" />
-        Filter
-      </div>
+    <div className="flex flex-wrap items-end gap-4">
+      <div className="pb-3 text-sm text-muted-foreground">Filter</div>
 
       <div className="min-w-36 space-y-1">
         <Label htmlFor="board-filter-kind" className="text-xs text-muted-foreground">
@@ -73,7 +68,6 @@ export function BoardToolbar({ filters, onChange, topics }: BoardToolbarProps) {
 
       {hasActiveFilters(filters) && (
         <Button variant="ghost" size="sm" onClick={() => onChange({ kind: null, topic: null })}>
-          <RotateCcw className="size-4" aria-hidden="true" />
           Reset
         </Button>
       )}

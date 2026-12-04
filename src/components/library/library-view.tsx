@@ -64,10 +64,20 @@ export function LibraryView({ initialPage, initialQueryKey }: LibraryViewProps) 
   const { topics, tags } = useFilterFacets()
 
   const hasActiveFilters = !isFiltersEmpty(state.filters)
+  // Pages load as you scroll, so while more remain the number shown is a floor, not the total.
+  const itemCountLabel = `${items.length}${hasNextPage ? '+' : ''} ${
+    items.length === 1 && !hasNextPage ? 'item' : 'items'
+  }`
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-      <h1 className="text-2xl font-semibold text-foreground">Library</h1>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+      {/* A ledger heading: the title, the running count, and a hard rule beneath. */}
+      <header className="flex items-baseline justify-between gap-4 border-b border-rule pb-4">
+        <h1 className="text-2xl font-medium text-foreground md:text-3xl">Library</h1>
+        {!isPending && !isError && (
+          <p className="font-mono text-xs text-muted-foreground tabular-nums">{itemCountLabel}</p>
+        )}
+      </header>
 
       <LibraryToolbar
         q={state.q}

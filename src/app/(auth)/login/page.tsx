@@ -45,24 +45,23 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { error } = await searchParams
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-xl font-semibold text-foreground">Sign in to Sieve</h1>
-          <p className="text-sm text-muted-foreground">Your self-hosted research library.</p>
-        </div>
+    // Bottom padding is larger than top so the column sits at the optical centre (a little above
+    // the geometric one) rather than looking like it is sinking.
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4 pt-12 pb-24">
+      <div className="w-full max-w-sm">
+        <header className="border-b border-rule pb-4">
+          <h1 className="text-3xl font-medium text-foreground">Sign in</h1>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">Sieve · research index</p>
+        </header>
 
-        <form action={authenticate} className="space-y-4 rounded-lg border border-border p-6">
+        <form action={authenticate} className="space-y-5 pt-6">
           {error ? (
-            <p
-              role="alert"
-              className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            >
+            <p role="alert" className="border border-rule px-3 py-2 text-sm text-foreground">
               Invalid email or password.
             </p>
           ) : null}
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -74,7 +73,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"

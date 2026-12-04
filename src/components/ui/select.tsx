@@ -21,10 +21,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         className={cn(
-          'h-11 w-full appearance-none rounded-md border border-input bg-transparent py-2 pr-10 pl-3 text-base text-foreground',
+          'h-11 w-full appearance-none rounded-none border border-input bg-card py-2 pr-10 pl-3 text-base text-foreground',
           'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          'aria-invalid:border-destructive aria-invalid:ring-destructive/40',
+          'aria-invalid:border-rule aria-invalid:border-2',
           className,
         )}
         {...props}

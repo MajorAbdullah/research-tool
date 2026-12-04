@@ -13,7 +13,7 @@
  * over it here.
  */
 
-import { ArrowDown, ArrowUp, GripVertical, MoreVertical } from 'lucide-react'
+import { GripVertical, MoreVertical } from 'lucide-react'
 
 import { ItemCard } from '@/components/common/item-card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -77,21 +77,26 @@ export function BoardCard({
     <div
       ref={(el) => registerEl(item.id, el)}
       data-board-card-id={item.id}
+      // The whole unit (card, status select, outcome note) is one index card. A bulk-selected
+      // card swaps the quiet border for the ink rule plus a 2px outline, so selection never
+      // depends on colour.
       className={cn(
-        'flex flex-col gap-1.5 rounded-lg transition-opacity',
+        'flex flex-col border bg-card transition-colors',
+        selected ? 'border-rule outline-2 outline-rule' : 'border-border hover:border-rule',
         isDragging && 'opacity-40',
       )}
     >
-      <div className="relative">
-        <div className="absolute top-2 left-2 z-10">
-          <Checkbox
-            checked={selected}
-            onChange={() => onToggleSelect(item.id)}
-            aria-label={`Select "${item.title ?? 'Untitled'}"`}
-            className="rounded-md bg-background/90 shadow-sm backdrop-blur-sm"
-          />
-        </div>
-        <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
+      {/*
+        The controls get their own strip above the card rather than floating over it: the card's
+        own top row (catalogue number, kind stamp) must stay readable.
+      */}
+      <div className="flex items-center justify-between border-b border-border px-1">
+        <Checkbox
+          checked={selected}
+          onChange={() => onToggleSelect(item.id)}
+          aria-label={`Select "${item.title ?? 'Untitled'}"`}
+        />
+        <div className="flex items-center">
           {/*
             Pointer/touch-only affordance, deliberately out of the tab order: the "Move up"/"Move
             down" menu items and the status <select> below are the full keyboard-operable path for
@@ -103,9 +108,7 @@ export function BoardCard({
             {...handle}
             tabIndex={-1}
             aria-hidden="true"
-            className={cn(
-              'flex size-touch cursor-grab items-center justify-center rounded-md bg-background/90 text-muted-foreground shadow-sm backdrop-blur-sm active:cursor-grabbing',
-            )}
+            className="flex size-touch cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing"
           >
             <GripVertical className="size-4" aria-hidden="true" />
           </button>
@@ -115,8 +118,8 @@ export function BoardCard({
                 type="button"
                 aria-label="More actions"
                 className={cn(
-                  'flex size-touch items-center justify-center rounded-md bg-background/90 text-muted-foreground shadow-sm backdrop-blur-sm',
-                  'outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
+                  'flex size-touch items-center justify-center text-muted-foreground transition-colors',
+                  'outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
                 )}
               >
                 <MoreVertical className="size-4" aria-hidden="true" />
@@ -124,20 +127,20 @@ export function BoardCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem disabled={!canMoveUp} onSelect={() => onMove(item.id, 'up')}>
-                <ArrowUp className="size-4" aria-hidden="true" />
                 Move up
               </DropdownMenuItem>
               <DropdownMenuItem disabled={!canMoveDown} onSelect={() => onMove(item.id, 'down')}>
-                <ArrowDown className="size-4" aria-hidden="true" />
                 Move down
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <ItemCard item={item} />
       </div>
 
-      <div className="space-y-1 px-0.5">
+      {/* The wrapper above is the frame; the card inside only supplies the content. */}
+      <ItemCard item={item} hideStatus className="border-0 bg-transparent" />
+
+      <div className="space-y-1 px-4 pb-4">
         <Label htmlFor={`status-${item.id}`} className="sr-only">
           Status for {item.title ?? 'this item'}
         </Label>
@@ -156,12 +159,9 @@ export function BoardCard({
       </div>
 
       {item.status === 'tested' && (
-        <OutcomeNoteEditor
-          itemId={item.id}
-          itemTitle={item.title}
-          value={outcomeNote}
-          className="mx-0.5"
-        />
+        <div className="px-4 pb-4">
+          <OutcomeNoteEditor itemId={item.id} itemTitle={item.title} value={outcomeNote} />
+        </div>
       )}
     </div>
   )

@@ -156,7 +156,7 @@ export function DropdownMenuContent({
       role="menu"
       onKeyDown={handleKeyDown}
       className={cn(
-        'absolute z-50 mt-2 min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg',
+        'absolute z-50 mt-2 min-w-44 rounded-none border border-rule bg-popover p-1 text-popover-foreground',
         align === 'end' ? 'right-0' : 'left-0',
         className,
       )}
@@ -195,7 +195,7 @@ export function DropdownMenuItem({
         'outline-none focus-visible:bg-accent focus-visible:text-accent-foreground hover:bg-accent hover:text-accent-foreground',
         'disabled:pointer-events-none disabled:opacity-50',
         variant === 'destructive' &&
-          'text-destructive focus-visible:bg-destructive/10 hover:bg-destructive/10',
+          'text-foreground focus-visible:bg-foreground focus-visible:text-background hover:bg-foreground hover:text-background',
         className,
       )}
       {...props}
@@ -206,7 +206,7 @@ export function DropdownMenuItem({
 export function DropdownMenuLabel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('px-2 py-1.5 text-xs font-medium text-muted-foreground', className)}
+      className={cn('px-2 py-1.5 font-mono text-xs text-muted-foreground', className)}
       {...props}
     />
   )

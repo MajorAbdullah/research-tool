@@ -1,21 +1,22 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
-function ItemCardSkeleton() {
+/** The shape of an ItemCard, in Skeleton blocks — header row, title, summary, footer rule. */
+export function ItemCardSkeleton() {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3">
-      <Skeleton className="aspect-video w-full" />
+    <div className="flex flex-col gap-3 border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
-        <Skeleton className="h-5 w-16" />
+        <Skeleton className="h-4 w-16" />
         <Skeleton className="h-5 w-14" />
       </div>
-      <Skeleton className="h-4 w-4/5" />
-      <div className="space-y-1.5">
-        <Skeleton className="h-3.5 w-full" />
-        <Skeleton className="h-3.5 w-3/4" />
+      <Skeleton className="h-5 w-4/5" />
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-3/4" />
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
+        <Skeleton className="h-4 w-24" />
         <Skeleton className="h-5 w-14" />
-        <Skeleton className="h-5 w-10" />
       </div>
     </div>
   )
@@ -27,10 +28,9 @@ export interface LoadingGridProps {
 }
 
 /**
- * The grid-shaped loading state for the library/search views. Built entirely
- * from Skeleton, so the app's one signature motion moment (the shimmer —
- * see globals.css) shows up here automatically rather than this component
- * inventing its own loading treatment.
+ * The grid-shaped loading state for the library/search views. Built entirely from Skeleton, so
+ * the app's one signature motion moment (the shimmer — see globals.css) shows up here
+ * automatically rather than this component inventing its own loading treatment.
  */
 export function LoadingGrid({ count = 6 }: LoadingGridProps) {
   return (

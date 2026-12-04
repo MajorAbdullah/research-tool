@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { TriangleAlert } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/common/error-state'
@@ -26,13 +25,13 @@ export default function LibraryError({
   }, [error])
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       <ErrorState
+        className="max-w-2xl"
         title="Couldn't load your library"
         description="Something went wrong loading this page. Your data is fine — try again."
         action={
           <Button size="sm" variant="outline" onClick={reset}>
-            <TriangleAlert className="size-4" aria-hidden="true" />
             Try again
           </Button>
         }

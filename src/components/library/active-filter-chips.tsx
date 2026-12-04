@@ -129,12 +129,12 @@ export function ActiveFilterChips({
           type="button"
           onClick={chip.remove}
           className={cn(
-            'inline-flex h-11 items-center gap-1.5 rounded-md bg-muted pr-3 pl-3 text-xs font-medium text-muted-foreground',
-            'outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring',
+            'inline-flex h-11 items-center gap-2 border border-rule bg-transparent px-3 font-mono text-xs text-foreground',
+            'transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
           )}
         >
           {chip.label}
-          <X className="size-3.5" aria-hidden="true" />
+          <X className="size-4" aria-hidden="true" />
           <span className="sr-only">Remove filter: {chip.label}</span>
         </button>
       ))}
@@ -152,7 +152,7 @@ export function ActiveFilterChips({
               dateTo: undefined,
             })
           }
-          className="inline-flex h-11 items-center rounded-md px-3 text-xs font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-11 items-center px-3 text-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           Clear all
         </button>

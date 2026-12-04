@@ -39,8 +39,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 m-auto size-5 rounded-[0.3rem] border border-input bg-transparent',
-          'peer-checked:border-primary peer-checked:bg-primary',
+          'pointer-events-none absolute inset-0 m-auto size-5 rounded-none border border-input bg-transparent',
+          'peer-checked:border-rule peer-checked:bg-foreground',
           'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background',
           'peer-disabled:opacity-50',
         )}
@@ -48,7 +48,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       <Check
         aria-hidden="true"
         strokeWidth={3}
-        className="pointer-events-none absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 peer-checked:opacity-100"
+        className="pointer-events-none absolute inset-0 m-auto size-3.5 text-background opacity-0 peer-checked:opacity-100"
       />
     </span>
   )

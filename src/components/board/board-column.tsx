@@ -61,20 +61,18 @@ export function BoardColumn({
       ref={(el) => registerColumnEl(config.key, el)}
       data-board-column={config.key}
       className={cn(
-        'flex max-h-[70vh] w-full flex-col rounded-lg border border-border bg-muted/30 transition-opacity md:max-h-[calc(100vh-13rem)]',
+        'flex max-h-[70vh] w-full flex-col transition-colors md:max-h-[calc(100vh-13rem)]',
         isDragActive && !allowed && 'pointer-events-none opacity-40',
-        isDropTarget && 'ring-2 ring-primary/60',
+        isDropTarget && 'bg-accent',
         className,
       )}
     >
-      <div className="flex shrink-0 items-center justify-between px-3 py-2.5">
-        <h2 className="text-sm font-semibold text-foreground">{config.label}</h2>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-          {items.length}
-        </span>
+      <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-rule px-3 py-3">
+        <h2 className="text-sm font-medium text-foreground">{config.label}</h2>
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">{items.length}</span>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {items.length === 0 ? (
           <EmptyState
             icon={Inbox}
@@ -86,7 +84,7 @@ export function BoardColumn({
           items.map((item, index) => (
             <div key={item.id} className="relative">
               {isDropTarget && dragState?.overIndex === index && (
-                <div className="absolute -top-1.5 right-0 left-0 h-1 rounded-full bg-primary" />
+                <div className="absolute -top-1 right-0 left-0 h-0.5 bg-primary" />
               )}
               <BoardCard
                 item={item}
@@ -104,7 +102,7 @@ export function BoardColumn({
           ))
         )}
         {isDropTarget && dragState?.overIndex === items.length && (
-          <div className="h-1 rounded-full bg-primary" />
+          <div className="h-0.5 bg-primary" />
         )}
       </div>
     </div>

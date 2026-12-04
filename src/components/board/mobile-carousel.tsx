@@ -11,8 +11,8 @@
  *
  * Deliberately NOT built on `@/components/ui/tabs`: that component conditionally renders only the
  * active panel (correct for ordinary tabbed content), which would remove every *other* column from
- * the DOM and make swiping between them impossible. The tab strip here is visually styled to match
- * it, but every column stays mounted and scrollable at all times.
+ * the DOM and make swiping between them impossible. The tab strip here is styled in the same
+ * ledger idiom, but every column stays mounted and scrollable at all times.
  *
  * A useful side effect of keeping every column mounted side-by-side rather than branching on
  * device type: the drag controller (drag-controller.tsx) hit-tests against each column's *real*
@@ -77,7 +77,7 @@ export function MobileCarousel({
       <div
         role="tablist"
         aria-label="Board columns"
-        className="flex gap-1 overflow-x-auto rounded-md bg-muted p-1"
+        className="flex overflow-x-auto border-b border-border"
       >
         {columns.map((column, index) => (
           <button
@@ -87,15 +87,15 @@ export function MobileCarousel({
             aria-selected={activeIndex === index}
             onClick={() => goToColumn(index)}
             className={cn(
-              'inline-flex h-11 shrink-0 items-center justify-center rounded-sm px-3 text-sm font-medium whitespace-nowrap',
+              'inline-flex h-11 shrink-0 items-center justify-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap transition-colors',
               'outline-none focus-visible:ring-2 focus-visible:ring-ring',
               activeIndex === index
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'border-rule text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
             {column.label}
-            <span className="ml-1.5 text-xs text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {(itemsByColumn.get(column.key) ?? []).length}
             </span>
           </button>
@@ -113,7 +113,7 @@ export function MobileCarousel({
               if (el) pageRefs.current.set(index, el)
               else pageRefs.current.delete(index)
             }}
-            className="w-full shrink-0 snap-start px-0.5"
+            className="w-full shrink-0 snap-start"
           >
             <BoardColumn
               config={column}
@@ -121,7 +121,7 @@ export function MobileCarousel({
               selectedIds={selectedIds}
               onToggleSelect={onToggleSelect}
               outcomeNotes={outcomeNotes}
-              className="h-full border-none bg-transparent"
+              className="h-full"
             />
           </div>
         ))}

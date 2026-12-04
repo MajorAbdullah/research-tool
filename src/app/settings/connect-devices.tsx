@@ -1,9 +1,9 @@
 'use client'
 
 import { useCallback, useState, useSyncExternalStore } from 'react'
-import { Check, Copy, Download, Eye, Laptop, Smartphone } from 'lucide-react'
+import { Check, Copy, Download } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
@@ -60,13 +60,13 @@ function CopyField({
       <div className="mt-1 flex items-center gap-2">
         <code
           className={cn(
-            'min-w-0 flex-1 truncate rounded-md border border-border bg-muted px-2 py-2 text-xs',
+            'block h-11 min-w-0 flex-1 truncate border border-rule bg-muted px-3 text-xs leading-10',
             mono && 'font-mono',
           )}
         >
           {value}
         </code>
-        <Button variant="outline" size="icon" className="size-11 shrink-0" onClick={copy}>
+        <Button variant="outline" size="icon" className="shrink-0" onClick={copy}>
           {copied ? (
             <Check className="size-4" aria-hidden />
           ) : (
@@ -79,13 +79,17 @@ function CopyField({
   )
 }
 
+/** One ruled row of a numbered setup list: a mono ordinal in a fixed column, then the step. */
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <li className="flex gap-3">
-      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-foreground">
-        {n}
+    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-4 first:pt-0 last:pb-0">
+      <span
+        className="font-mono text-xs leading-5 text-muted-foreground tabular-nums"
+        aria-hidden="true"
+      >
+        {String(n).padStart(2, '0')}
       </span>
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="min-w-0">{children}</span>
     </li>
   )
 }
@@ -123,32 +127,32 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
   }, [])
 
   return (
-    <section id="connect" className="scroll-mt-4 rounded-lg border border-border bg-card p-4">
-      <h2 className="text-sm font-semibold text-foreground">Connect your devices</h2>
-      <p className="mt-1 text-xs text-muted-foreground">
+    <section id="connect" className="scroll-mt-4 py-6">
+      <h2 className="text-lg font-medium text-foreground">Connect your devices</h2>
+      <p className="mt-1 max-w-prose text-sm text-muted-foreground">
         Two ways to send links in. Set up both — they cover different jobs.
       </p>
 
-      <div className="mt-3 flex gap-1 rounded-md bg-muted p-1" role="tablist">
+      <div className="mt-4 flex border-b border-border" role="tablist">
         {(
           [
-            ['extension', 'Browser', Laptop],
-            ['phone', 'Phone', Smartphone],
+            ['extension', 'Browser'],
+            ['phone', 'Phone'],
           ] as const
-        ).map(([key, label, Icon]) => (
+        ).map(([key, label]) => (
           <button
             key={key}
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={cn(
-              'flex min-h-11 flex-1 items-center justify-center gap-2 rounded px-3 text-sm font-medium transition-colors',
+              '-mb-px inline-flex h-11 min-w-11 flex-1 items-center justify-center border-b-2 px-3 text-sm font-medium transition-colors sm:flex-none',
+              'outline-none focus-visible:ring-2 focus-visible:ring-ring',
               tab === key
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'border-rule text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
-            <Icon className="size-4" aria-hidden />
             {label}
           </button>
         ))}
@@ -156,7 +160,7 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
 
       {tab === 'extension' ? (
         <div className="mt-4">
-          <p className="rounded-md bg-muted/60 p-3 text-xs text-muted-foreground">
+          <p className="border border-border bg-muted p-4 text-sm text-muted-foreground">
             <strong className="font-medium text-foreground">
               Install this even if you mostly browse on your phone.
             </strong>{' '}
@@ -166,14 +170,11 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
             Without it those items save as <span className="text-warning">metadata only</span>.
           </p>
 
-          <ol className="mt-4 space-y-3 text-sm text-foreground">
+          <ol className="mt-6 divide-y divide-border text-sm text-foreground">
             <Step n={1}>
               Download and unzip it.
               <div className="mt-2">
-                <a
-                  href="/api/v1/extension/download"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
+                <a href="/api/v1/extension/download" className={buttonVariants()}>
                   <Download className="size-4" aria-hidden />
                   Download sieve-extension.zip
                 </a>
@@ -184,12 +185,9 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
               </span>
             </Step>
             <Step n={2}>
-              Open{' '}
-              <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-                chrome://extensions
-              </code>{' '}
-              in Chrome, Arc or Edge. (Chrome blocks links to that page, so type or paste it into
-              the address bar.)
+              Open <code className="bg-muted px-1 font-mono text-xs">chrome://extensions</code> in
+              Chrome, Arc or Edge. (Chrome blocks links to that page, so type or paste it into the
+              address bar.)
             </Step>
             <Step n={3}>
               Turn on <strong className="font-medium">Developer mode</strong> — top-right toggle.
@@ -198,8 +196,8 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
               Click <strong className="font-medium">Load unpacked</strong> and select the folder you
               unzipped.
               <span className="mt-1 block text-xs text-muted-foreground">
-                Select the <em>folder</em>, not the .zip — Chrome cannot install an archive
-                directly.
+                Select the <strong className="font-medium text-foreground">folder</strong>, not the
+                .zip — Chrome cannot install an archive directly.
               </span>
             </Step>
             <Step n={5}>
@@ -213,15 +211,16 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
                   <p className="text-xs font-medium text-muted-foreground">Extension token</p>
                   <Button
                     variant="outline"
-                    className="mt-1 min-h-11"
+                    className="mt-1"
                     onClick={reveal}
                     disabled={revealing || !hasToken}
                   >
-                    <Eye className="mr-2 size-4" aria-hidden />
                     {revealing ? 'Reading…' : hasToken ? 'Reveal token' : 'Not set in .env'}
                   </Button>
                   {tokenError ? (
-                    <p className="mt-1 text-xs text-destructive">{tokenError}</p>
+                    <p className="mt-2 border border-rule p-3 text-sm text-foreground">
+                      {tokenError}
+                    </p>
                   ) : (
                     <p className="mt-1 text-xs text-muted-foreground">
                       Hidden until you ask, so it isn&rsquo;t sitting on screen.
@@ -233,20 +232,14 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
             <Step n={6}>
               Hit <strong className="font-medium">Test connection</strong>. Then save any page with
               the toolbar button or{' '}
-              <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-[11px]">
-                ⌘⇧S
-              </kbd>{' '}
-              /{' '}
-              <kbd className="rounded border border-border bg-muted px-1 py-0.5 text-[11px]">
-                Ctrl⇧S
-              </kbd>
-              .
+              <kbd className="border border-border bg-muted px-1 font-mono text-xs">⌘⇧S</kbd> /{' '}
+              <kbd className="border border-border bg-muted px-1 font-mono text-xs">Ctrl⇧S</kbd>.
             </Step>
           </ol>
         </div>
       ) : (
         <div className="mt-4">
-          <p className="rounded-md bg-muted/60 p-3 text-xs text-muted-foreground">
+          <p className="border border-border bg-muted p-4 text-sm text-muted-foreground">
             There is no app to install from a store. Sieve installs as a web app, and once it is on
             your home screen{' '}
             <strong className="font-medium text-foreground">
@@ -256,14 +249,14 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
           </p>
 
           {platform === 'ios' ? (
-            <p className="mt-3 rounded-md bg-warning/10 p-3 text-xs text-warning-foreground">
+            <p className="mt-4 border border-warning p-4 text-sm text-foreground">
               You&rsquo;re on iOS. Safari can install Sieve to your home screen, but Apple does not
               support Web Share Target, so Sieve will not appear in the iOS share sheet. Use the
               paste box or the browser extension instead.
             </p>
           ) : null}
 
-          <ol className="mt-4 space-y-3 text-sm text-foreground">
+          <ol className="mt-6 divide-y divide-border text-sm text-foreground">
             <Step n={1}>
               Open this address in <strong className="font-medium">Chrome on your phone</strong>:
               <CopyField label="Address" value={appUrl} mono={false} />
@@ -287,10 +280,10 @@ export function ConnectDevices({ appUrl, hasToken }: { appUrl: string; hasToken:
             </Step>
           </ol>
 
-          <p className="mt-4 text-xs text-muted-foreground">
-            Instagram and a few other apps put the link inside the shared <em>text</em> rather than
-            the URL field. Sieve pulls the link out of either, and keeps the rest as the
-            item&rsquo;s note.
+          <p className="mt-6 text-sm text-muted-foreground">
+            Instagram and a few other apps put the link inside the shared{' '}
+            <strong className="font-medium text-foreground">text</strong> rather than the URL field.
+            Sieve pulls the link out of either, and keeps the rest as the item&rsquo;s note.
           </p>
         </div>
       )}

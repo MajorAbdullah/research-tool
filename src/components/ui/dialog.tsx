@@ -98,8 +98,8 @@ export function DialogContent({
         // the app's one signature motion moment; every other transition in
         // this codebase (this included) stays a plain, instant-feeling
         // default rather than a second "moment."
-        'm-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg',
-        'backdrop:bg-black/50',
+        'm-auto w-[calc(100%-2rem)] max-w-lg rounded-none border border-rule bg-card p-6 text-card-foreground',
+        'backdrop:bg-black/40',
         className,
       )}
       {...props}
@@ -129,11 +129,7 @@ export function DialogHeader({ className, ...props }: HTMLAttributes<HTMLDivElem
 export function DialogTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   const { titleId } = useDialogContext('DialogTitle')
   return (
-    <h2
-      id={titleId}
-      className={cn('text-lg font-semibold text-foreground', className)}
-      {...props}
-    />
+    <h2 id={titleId} className={cn('text-lg font-medium text-foreground', className)} {...props} />
   )
 }
 

@@ -13,29 +13,26 @@ export interface EmptyStateProps {
 }
 
 /**
- * One flexible component for every "nothing to show" screen — a genuinely
- * empty library, a search with no matches, an empty board column — rather
- * than a separate bespoke component per surface. Each call site supplies its
- * own icon/copy/action (see the gallery for the empty-library vs
- * no-search-results usages), which is enough variation without duplicating
- * the layout three times.
+ * One flexible component for every "nothing to show" screen — a genuinely empty library, a
+ * search with no matches, an empty board column — rather than a separate bespoke component per
+ * surface. A left-aligned block: the icon sits in a fixed 16px column beside the title, and the
+ * explanation and action line up under the title's text. The dashed rule says "nothing filed
+ * here"; ErrorState's solid ink rule says "something broke".
  */
 export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-10 text-center',
+        'grid grid-cols-[1rem_1fr] items-start gap-x-2 gap-y-3 border border-dashed border-border p-6',
         className,
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-        <Icon className="size-6 text-muted-foreground" aria-hidden="true" />
+      <Icon className="mt-1 size-4 shrink-0 text-foreground" aria-hidden="true" />
+      <div className="space-y-1">
+        <p className="text-base font-medium text-foreground">{title}</p>
+        {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
-      <div className="max-w-sm space-y-1">
-        <p className="text-sm font-medium text-foreground">{title}</p>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {action}
+      {action && <div className="col-start-2">{action}</div>}
     </div>
   )
 }

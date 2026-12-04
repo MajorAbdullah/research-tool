@@ -10,7 +10,7 @@
  */
 
 import { useState } from 'react'
-import { Archive, Tag, Trash2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -62,11 +62,13 @@ export function BulkActionBar({ selectedItems, onClear }: BulkActionBarProps) {
       // which — verified live — renders at 51px tall at EVERY viewport width in the current app
       // shell, not just mobile (there's no `md:hidden` on it), so this offset is deliberately not
       // narrowed at `md:` the way the horizontal placement is.
-      className="fixed inset-x-4 bottom-[calc(4rem+0.5rem)] z-30 mx-auto flex max-w-2xl flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 shadow-lg md:right-4 md:left-auto md:mx-0"
+      className="fixed inset-x-4 bottom-[calc(4rem+0.5rem)] z-30 mx-auto flex max-w-2xl flex-wrap items-center gap-2 border border-rule bg-background p-3 md:right-4 md:left-auto md:mx-0"
       role="toolbar"
       aria-label="Bulk actions"
     >
-      <span className="text-sm font-medium text-foreground">{selectedItems.length} selected</span>
+      <span className="text-sm font-medium text-foreground tabular-nums">
+        {selectedItems.length} selected
+      </span>
 
       <div className="flex flex-1 flex-wrap items-center gap-2">
         {commonNext.length > 0 ? (
@@ -75,7 +77,7 @@ export function BulkActionBar({ selectedItems, onClear }: BulkActionBarProps) {
               aria-label="Move selected items to"
               value={moveTarget}
               onChange={(event) => setMoveTarget(event.target.value)}
-              className="h-9 w-40"
+              className="w-40"
             >
               <option value="">Move to…</option>
               {commonNext.map((status) => (
@@ -96,18 +98,16 @@ export function BulkActionBar({ selectedItems, onClear }: BulkActionBarProps) {
 
         {commonNext.includes('archived') && (
           <Button size="sm" variant="outline" onClick={() => handleShortcut('archived')}>
-            <Archive className="size-4" aria-hidden="true" />
             Archive
           </Button>
         )}
         {commonNext.includes('dropped') && (
           <Button size="sm" variant="outline" onClick={() => handleShortcut('dropped')}>
-            <Trash2 className="size-4" aria-hidden="true" />
             Drop
           </Button>
         )}
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Input
             aria-label="Add a tag to selected items"
             placeholder="Add tag…"
@@ -119,10 +119,9 @@ export function BulkActionBar({ selectedItems, onClear }: BulkActionBarProps) {
                 handleAddTag()
               }
             }}
-            className="h-9 w-32"
+            className="w-32"
           />
           <Button size="sm" variant="outline" disabled={!tagDraft.trim()} onClick={handleAddTag}>
-            <Tag className="size-4" aria-hidden="true" />
             Add
           </Button>
         </div>

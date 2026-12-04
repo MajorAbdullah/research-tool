@@ -42,7 +42,7 @@ export function Tooltip({ children, label, id, side = 'top', className }: Toolti
         role="tooltip"
         id={id}
         className={cn(
-          'pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background',
+          'pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 rounded-none bg-foreground px-2 py-1 font-mono text-xs whitespace-nowrap text-background',
           'opacity-0 transition-opacity duration-150',
           side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
           open && 'opacity-100',

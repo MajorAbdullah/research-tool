@@ -2,6 +2,8 @@
 
 import { useId, useState, type ReactNode } from 'react'
 
+import { cn } from '@/lib/utils'
+
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -43,16 +45,25 @@ interface CheckboxRowProps {
   children: ReactNode
 }
 
+/** A ledger row: the selected one carries a hard rule down its left edge and reads in full ink. */
 function CheckboxRow({ id, checked, onCheckedChange, children }: CheckboxRowProps) {
   return (
-    <div className="flex min-h-11 items-center gap-2.5">
+    <div
+      className={cn(
+        'flex min-h-11 items-center gap-2 border-l-2 transition-colors',
+        checked ? 'border-rule text-foreground' : 'border-transparent text-muted-foreground',
+      )}
+    >
       <Checkbox id={id} checked={checked} onChange={onCheckedChange} />
-      <Label htmlFor={id} className="flex-1 cursor-pointer py-2 font-normal">
+      <Label htmlFor={id} className="flex-1 cursor-pointer py-2 font-normal text-inherit">
         {children}
       </Label>
     </div>
   )
 }
+
+const LEGEND_CLASS = 'mb-2 text-xs font-medium text-muted-foreground'
+const ROWS_CLASS = 'divide-y divide-border border-y border-border'
 
 export interface FilterSheetProps {
   open: boolean
@@ -105,96 +116,106 @@ export function FilterSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="max-h-[60vh] space-y-6 overflow-y-auto pr-1">
-          <fieldset className="space-y-1">
-            <legend className="mb-1 text-sm font-medium text-foreground">Kind</legend>
-            {ITEM_KIND_VALUES.map((kind) => (
-              <CheckboxRow
-                key={kind}
-                id={`${idBase}-kind-${kind}`}
-                checked={draft.kind.includes(kind)}
-                onCheckedChange={() => setDraft((d) => ({ ...d, kind: toggle(d.kind, kind) }))}
-              >
-                <KindBadge kind={kind} />
-              </CheckboxRow>
-            ))}
+        <div className="max-h-[60vh] space-y-8 overflow-y-auto pr-1">
+          <fieldset>
+            <legend className={LEGEND_CLASS}>Kind</legend>
+            <div className={ROWS_CLASS}>
+              {ITEM_KIND_VALUES.map((kind) => (
+                <CheckboxRow
+                  key={kind}
+                  id={`${idBase}-kind-${kind}`}
+                  checked={draft.kind.includes(kind)}
+                  onCheckedChange={() => setDraft((d) => ({ ...d, kind: toggle(d.kind, kind) }))}
+                >
+                  <KindBadge kind={kind} />
+                </CheckboxRow>
+              ))}
+            </div>
           </fieldset>
 
-          <fieldset className="space-y-1">
-            <legend className="mb-1 text-sm font-medium text-foreground">Status</legend>
-            {ITEM_STATUS_VALUES.map((status) => (
-              <CheckboxRow
-                key={status}
-                id={`${idBase}-status-${status}`}
-                checked={draft.status.includes(status)}
-                onCheckedChange={() =>
-                  setDraft((d) => ({ ...d, status: toggle(d.status, status) }))
-                }
-              >
-                <StatusPill status={status} />
-              </CheckboxRow>
-            ))}
+          <fieldset>
+            <legend className={LEGEND_CLASS}>Status</legend>
+            <div className={ROWS_CLASS}>
+              {ITEM_STATUS_VALUES.map((status) => (
+                <CheckboxRow
+                  key={status}
+                  id={`${idBase}-status-${status}`}
+                  checked={draft.status.includes(status)}
+                  onCheckedChange={() =>
+                    setDraft((d) => ({ ...d, status: toggle(d.status, status) }))
+                  }
+                >
+                  <StatusPill status={status} />
+                </CheckboxRow>
+              ))}
+            </div>
           </fieldset>
 
-          <fieldset className="space-y-1">
-            <legend className="mb-1 text-sm font-medium text-foreground">Extraction tier</legend>
-            {EXTRACTION_TIER_VALUES.map((tier) => (
-              <CheckboxRow
-                key={tier}
-                id={`${idBase}-tier-${tier}`}
-                checked={draft.extractionTier.includes(tier)}
-                onCheckedChange={() =>
-                  setDraft((d) => ({ ...d, extractionTier: toggle(d.extractionTier, tier) }))
-                }
-              >
-                {TIER_LABELS[tier]}
-              </CheckboxRow>
-            ))}
+          <fieldset>
+            <legend className={LEGEND_CLASS}>Extraction tier</legend>
+            <div className={ROWS_CLASS}>
+              {EXTRACTION_TIER_VALUES.map((tier) => (
+                <CheckboxRow
+                  key={tier}
+                  id={`${idBase}-tier-${tier}`}
+                  checked={draft.extractionTier.includes(tier)}
+                  onCheckedChange={() =>
+                    setDraft((d) => ({ ...d, extractionTier: toggle(d.extractionTier, tier) }))
+                  }
+                >
+                  {TIER_LABELS[tier]}
+                </CheckboxRow>
+              ))}
+            </div>
           </fieldset>
 
           {topicOptions.length > 0 && (
-            <fieldset className="space-y-1">
-              <legend className="mb-1 text-sm font-medium text-foreground">Topic</legend>
-              {topicOptions.map((topic) => (
-                <CheckboxRow
-                  key={topic.slug}
-                  id={`${idBase}-topic-${topic.slug}`}
-                  checked={draft.topic.includes(topic.slug)}
-                  onCheckedChange={() =>
-                    setDraft((d) => ({ ...d, topic: toggle(d.topic, topic.slug) }))
-                  }
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: topic.color }}
-                    />
-                    {topic.label}
-                  </span>
-                </CheckboxRow>
-              ))}
+            <fieldset>
+              <legend className={LEGEND_CLASS}>Topic</legend>
+              <div className={ROWS_CLASS}>
+                {topicOptions.map((topic) => (
+                  <CheckboxRow
+                    key={topic.slug}
+                    id={`${idBase}-topic-${topic.slug}`}
+                    checked={draft.topic.includes(topic.slug)}
+                    onCheckedChange={() =>
+                      setDraft((d) => ({ ...d, topic: toggle(d.topic, topic.slug) }))
+                    }
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: topic.color }}
+                      />
+                      {topic.label}
+                    </span>
+                  </CheckboxRow>
+                ))}
+              </div>
             </fieldset>
           )}
 
           {tagOptions.length > 0 && (
-            <fieldset className="space-y-1">
-              <legend className="mb-1 text-sm font-medium text-foreground">Tag</legend>
-              {tagOptions.map((tag) => (
-                <CheckboxRow
-                  key={tag}
-                  id={`${idBase}-tag-${tag}`}
-                  checked={draft.tag.includes(tag)}
-                  onCheckedChange={() => setDraft((d) => ({ ...d, tag: toggle(d.tag, tag) }))}
-                >
-                  {tag}
-                </CheckboxRow>
-              ))}
+            <fieldset>
+              <legend className={LEGEND_CLASS}>Tag</legend>
+              <div className={ROWS_CLASS}>
+                {tagOptions.map((tag) => (
+                  <CheckboxRow
+                    key={tag}
+                    id={`${idBase}-tag-${tag}`}
+                    checked={draft.tag.includes(tag)}
+                    onCheckedChange={() => setDraft((d) => ({ ...d, tag: toggle(d.tag, tag) }))}
+                  >
+                    {tag}
+                  </CheckboxRow>
+                ))}
+              </div>
             </fieldset>
           )}
 
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-medium text-foreground">Date added</legend>
+          <fieldset>
+            <legend className={LEGEND_CLASS}>Date added</legend>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label htmlFor={`${idBase}-date-from`}>From</Label>

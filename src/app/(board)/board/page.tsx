@@ -8,5 +8,12 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <BoardPage />
+  return (
+    <>
+      <header className="border-b border-rule px-4 pt-6 pb-4 sm:px-6">
+        <h1 className="text-2xl font-medium text-foreground md:text-3xl">Board</h1>
+      </header>
+      <BoardPage />
+    </>
+  )
 }

@@ -1,12 +1,12 @@
 'use client'
 
-import { Download, LoaderCircle, Search, TriangleAlert } from 'lucide-react'
+import { Download, LoaderCircle, Search } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { ItemCard } from '@/components/common/item-card'
 import { EmptyState } from '@/components/common/empty-state'
 import { ErrorState } from '@/components/common/error-state'
-import { LoadingGrid } from '@/components/common/loading-grid'
+import { ItemCardSkeleton, LoadingGrid } from '@/components/common/loading-grid'
 import { groupItems } from '@/components/library/group-items'
 import { useInfiniteScrollSentinel } from '@/components/library/use-infinite-scroll-sentinel'
 import type { LibraryListItem } from '@/components/library/use-library-items'
@@ -19,7 +19,9 @@ function ItemCardWithSnippet({ item }: { item: LibraryListItem }) {
     <div>
       <ItemCard item={item} href={`/items/${item.id}`} />
       {item.snippet && (
-        <p className="mt-1.5 line-clamp-2 px-0.5 text-xs text-muted-foreground">{item.snippet}</p>
+        <p className="mt-2 line-clamp-2 border-l-2 border-border pl-3 text-xs text-muted-foreground">
+          {item.snippet}
+        </p>
       )}
     </div>
   )
@@ -77,7 +79,6 @@ export function LibraryGrid({
         description="The request failed. Nothing was lost — your items are still saved."
         action={
           <Button size="sm" variant="outline" onClick={onRetry}>
-            <TriangleAlert className="size-4" aria-hidden="true" />
             Try again
           </Button>
         }
@@ -129,17 +130,11 @@ export function LibraryGrid({
           // Two actions on purpose: pasting is the fastest way to see the app work, but the
           // extension and the phone install are what make it part of a daily habit — and a new
           // user has no reason to guess that Settings is where pairing lives.
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <a
-              href="/capture"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="/capture" className={buttonVariants({ variant: 'default' })}>
               Paste a link
             </a>
-            <a
-              href="/settings#connect"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
+            <a href="/settings#connect" className={buttonVariants({ variant: 'outline' })}>
               Set up extension &amp; phone
             </a>
           </div>
@@ -151,9 +146,12 @@ export function LibraryGrid({
   return (
     <div className="space-y-4">
       {isRefiningSearch && (
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-          <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-          Refining results…
+        <p
+          className="flex items-center gap-2 font-mono text-xs text-muted-foreground"
+          role="status"
+        >
+          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+          Refining results
         </p>
       )}
 
@@ -164,15 +162,15 @@ export function LibraryGrid({
           ))}
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-10">
           {groupItems(items, group).map((section) => (
             <section key={section.key} aria-labelledby={`group-${section.key}`}>
               <h2
                 id={`group-${section.key}`}
-                className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"
+                className="mb-4 flex items-baseline gap-2 border-b border-border pb-2 text-sm font-medium text-foreground"
               >
                 {section.label}
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   {section.items.length}
                 </span>
               </h2>
@@ -191,9 +189,7 @@ export function LibraryGrid({
       {isFetchingNextPage && (
         <div className={GRID_CLASS} aria-label="Loading more items" role="status">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="animate-pulse rounded-lg border border-border bg-card p-3">
-              <div className="aspect-video w-full rounded-md bg-muted" />
-            </div>
+            <ItemCardSkeleton key={i} />
           ))}
         </div>
       )}

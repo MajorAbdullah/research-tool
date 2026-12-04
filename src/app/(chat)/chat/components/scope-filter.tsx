@@ -1,5 +1,3 @@
-import { Filter } from 'lucide-react'
-
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
@@ -34,7 +32,7 @@ export interface ScopeFilterProps {
 export function ScopeFilter({ scope, onChange, disabled }: ScopeFilterProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <Filter className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span className="font-mono text-xs text-muted-foreground">Scope</span>
       <Select
         aria-label="Only search this kind of item"
         className="w-auto min-w-32"
@@ -63,7 +61,7 @@ export function ScopeFilter({ scope, onChange, disabled }: ScopeFilterProps) {
       {(scope.kind ?? scope.topic) && (
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           disabled={disabled}
           onClick={() => onChange({})}
